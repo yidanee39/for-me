@@ -99,8 +99,8 @@ export default function WritePage({ user, authError }) {
           <EnvelopeFront {...done} stamped />
           <h1>봉인 완료!<br />{crossesYear(done) ? "달라진 모습으로 만나" : `${korean(done.openAt)}에 만나`}</h1>
           <p>{korean(done.openAt)} {koreanTime(done.openAt)}{done.channel === "kakao" ? "쯤 카톡 ‘나와의 채팅’으로 보낼게요." : "부터 편지함에서 열 수 있어요."}</p>
-          {draft.notify === "calendar" && <CalendarButtons openAt={done.openAt} />}
-          <Link className="btn" to="box">편지함 가기</Link>
+          {draft.notify === "calendar" && <><p><b>내 캘린더에 넣어야 그날 알림이 와요.</b></p><CalendarButtons openAt={done.openAt} /></>}
+          <Link className={draft.notify === "calendar" ? "btn plain" : "btn"} to="box">편지함 가기</Link>
         </div>
       </main>
     );
@@ -133,7 +133,7 @@ export default function WritePage({ user, authError }) {
             {notice && <p className="note ok" role="status">{notice}</p>}
             {error && <p className="note" role="alert">{error}</p>}
             <button className="btn big" disabled={busy}>{busy ? "봉하는 중" : "봉인하기"}</button>
-            <p className="soft">봉인하면 그날까지 읽거나 고칠 수 없어요.</p>
+            <p className="soft">봉인하면 그날까지 읽거나 고칠 수 없어요.{!user && <><br />봉인할 때 카카오 로그인이 필요해요.</>}</p>
             <button type="button" className="link" onClick={() => setStage("write")}>편지 다시 보기</button>
           </div>
         </form>

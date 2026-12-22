@@ -96,7 +96,7 @@ button, label { cursor: pointer; }
 .text { flex: 1; white-space: pre-wrap; overflow-wrap: anywhere; }
 .sign { margin-top: 34px; text-align: right; }
 div.sign { display: flex; justify-content: flex-end; gap: 6px; white-space: nowrap; }
-.sign input { width: 5.5em; height: 34px; padding: 0 4px; border: 0; border-radius: 0; border-bottom: 2px dashed currentColor; background: none; font: inherit; color: inherit; }
+.sign input { width: 5.5em; height: 44px; margin-block: -5px; padding: 0 4px; border: 0; border-radius: 0; border-bottom: 2px dashed currentColor; background: none; font: inherit; color: inherit; }
 .panel { background: var(--white); padding: 24px 20px; border-radius: 30px; display: grid; gap: 20px; }
 .panel .link { justify-self: center; margin-top: -10px; }
 .panel .soft { text-align: center; margin-top: -8px; }
@@ -148,8 +148,10 @@ div.sign { display: flex; justify-content: flex-end; gap: 6px; white-space: nowr
 .stage h1 { font-size: clamp(31px, 8.6vw, 42px); }
 .stage p.wrap { text-align: center; }
 .stage .envelope { margin-bottom: 14px; }
-.duo { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.duo .btn { padding-inline: 8px; font-size: 15.5px; background: var(--white); color: var(--ink); }
+.duo { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
+.duo .btn { padding-inline: 8px; font-size: 15.5px; }
+.btn.plain { background: var(--white); color: var(--ink); }
+.letters .duo { margin-top: 10px; }
 .opener { background: none; border: 0; font-weight: 700; font-size: 17px; }
 .opener-title { font-size: clamp(29px, 8vw, 38px); line-height: 1.2; margin-bottom: 64px; transition: opacity .3s; }
 .opener-hint { transition: opacity .3s; }
@@ -215,6 +217,16 @@ div.sign { display: flex; justify-content: flex-end; gap: 6px; white-space: nowr
 .trio { display: grid; grid-template-columns: 1.3fr .7fr 1fr; gap: 8px; }
 .trio .btn { padding-inline: 6px; font-size: 15px; min-height: 48px; }
 
+/* 키가 작은 휴대폰: 봉투를 줄여서 날짜와 [편지 쓰기]가 아래 메뉴에 가리지 않게 해요 */
+@media (max-width: 859px) and (max-height: 760px) {
+  .hero { padding-top: 0; }
+  .hero-grid { gap: 14px; }
+  .hero-copy h1 { font-size: 34px; }
+  .hero-copy p { margin-top: 6px; font-size: 16px; }
+  .hero-art { width: 54%; margin: 10px auto 8px; }
+  .hero-act { gap: 8px; }
+  .hero-act .btn.big { min-height: 54px; }
+}
 @media (min-width: 860px) {
   /* 아래 메뉴는 오른쪽 위로 */
   .tabs { position: absolute; top: 7px; bottom: auto; left: auto; right: max(20px, calc(50% - 520px)); transform: none; padding: 0; background: none; box-shadow: none; }
