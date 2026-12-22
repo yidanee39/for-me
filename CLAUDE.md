@@ -35,7 +35,7 @@ npm run build   # dist/
 
 ## 서버 연결
 
-- `src/lib/supabase.js`의 `BACKEND_READY` 스위치 하나로 켜고 꺼요. **지금은 꺼져 있고**(체험 모드) 켜는 방법은 README에 있어요.
+- `src/lib/supabase.js`의 `BACKEND_READY` 스위치 하나로 켜고 꺼요. **지금은 꺼져 있고**(체험 모드) 켜는 방법은 README에 있어요. 프로젝트는 `hktktwkknbektidgeyzh`, 주소·공개 키는 `.env`에 있어요.
 - 비밀 키(Supabase secret 키, 카카오 어드민 키, Gmail 앱 비밀번호, CRON_SECRET, KAKAO_TOKEN_KEY)는 저장소·`.env`·대화에 넣지 않아요.
 - DB는 `supabase/migrations/`의 번호순 SQL 파일이에요. 이미 실행한 파일은 고치지 않고 새 번호의 파일을 추가해요. 실행은 사용자가 해요.
 
