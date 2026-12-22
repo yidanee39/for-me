@@ -77,34 +77,40 @@ export default function BoxPage({ user, authError }) {
         {letters?.length === 0 && (
           <div className="empty"><Sticker id="flower" className="lead" /><h2>아직 텅 비었어요</h2><p>오늘 있었던 일부터 한 통 보내 볼까요?</p><Link className="btn" to="write">편지 쓰기</Link></div>
         )}
-        {arrived.length > 0 && <h2>도착했어요</h2>}
-        <ul className="letters">
-          {arrived.map((l) => (
-            <li key={l.id} className={l.openedAt ? "" : "is-new"}>
-              <Link to={`letter/${l.id}`}><EnvelopeFront {...l} /></Link>
-              {asking === l.id ? remove(l) : (
-                <div className="row">
-                  <p><b>{l.openedAt ? "읽은 편지" : "새 편지!"}</b><br />{korean(l.createdAt)}에 씀</p>
-                  <span><Link className="btn small" to={`letter/${l.id}`}>{l.openedAt ? "다시 읽기" : "열어 보기"}</Link>{l.openedAt && <button className="link" onClick={() => setAsking(l.id)}>버리기</button>}</span>
-                </div>
-              )}
-            </li>
-          ))}
-        </ul>
-        {waiting.length > 0 && <h2>기다리는 중</h2>}
-        <ul className="letters">
-          {waiting.map((l) => (
-            <li key={l.id}>
-              <EnvelopeFront {...l} />
-              {asking === l.id ? remove(l) : (
-                <div className="row">
-                  <p><b>{daysLeft(l.openAt) || "오늘"}{daysLeft(l.openAt) > 0 && "일 남음"}</b><br />{korean(l.openAt)}<br />{koreanTime(l.openAt)}{NOTICE[l.mail === "failed" ? "failed" : l.channel] && <><br /><small>{NOTICE[l.mail === "failed" ? "failed" : l.channel]}</small></>}</p>
-                  <span>{api.arriveNow && <button className="btn small" onClick={() => run(api.arriveNow(l.id))}>바로 도착</button>}<button className="link" onClick={() => setAsking(l.id)}>버리기</button></span>
-                </div>
-              )}
-            </li>
-          ))}
-        </ul>
+        <div className="box-cols">
+          {arrived.length > 0 && <section>
+            <h2>도착했어요 <i>{arrived.length}</i></h2>
+            <ul className="letters">
+              {arrived.map((l) => (
+                <li key={l.id} className={l.openedAt ? "" : "is-new"}>
+                  <Link to={`letter/${l.id}`}><EnvelopeFront {...l} /></Link>
+                  {asking === l.id ? remove(l) : (
+                    <div className="row">
+                      <p><b>{l.openedAt ? "읽은 편지" : "새 편지!"}</b><br />{korean(l.createdAt)}에 씀</p>
+                      <span><Link className="btn small" to={`letter/${l.id}`}>{l.openedAt ? "다시 읽기" : "열어 보기"}</Link>{l.openedAt && <button className="link" onClick={() => setAsking(l.id)}>버리기</button>}</span>
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>}
+          {waiting.length > 0 && <section>
+            <h2>기다리는 중 <i>{waiting.length}</i></h2>
+            <ul className="letters">
+              {waiting.map((l) => (
+                <li key={l.id}>
+                  <EnvelopeFront {...l} />
+                  {asking === l.id ? remove(l) : (
+                    <div className="row">
+                      <p><b>{daysLeft(l.openAt) || "오늘"}{daysLeft(l.openAt) > 0 && "일 남음"}</b><br />{korean(l.openAt)}<br />{koreanTime(l.openAt)}{NOTICE[l.mail === "failed" ? "failed" : l.channel] && <><br /><small>{NOTICE[l.mail === "failed" ? "failed" : l.channel]}</small></>}</p>
+                      <span>{api.arriveNow && <button className="btn small" onClick={() => run(api.arriveNow(l.id))}>바로 도착</button>}<button className="link" onClick={() => setAsking(l.id)}>버리기</button></span>
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>}
+        </div>
         {BACKEND_READY && letters && <div className="account"><button className="link" onClick={() => signOut()}>로그아웃</button><button className="link" onClick={() => setModal("withdraw")}>회원 탈퇴</button></div>}
       </div>
       {modal === "withdraw" && <WithdrawModal count={letters?.length ?? 0} onClose={() => setModal(null)} />}

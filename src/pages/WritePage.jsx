@@ -1,7 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { MAX_BODY, MAX_NAME } from "../config.js";
 import CalendarButtons from "../components/CalendarButtons.jsx";
-import DatePicker, { TimePicker } from "../components/DatePicker.jsx";
+import { TimePicker } from "../components/DatePicker.jsx";
+import DayChoice from "../components/DayChoice.jsx";
 import { EnvelopeFront } from "../components/Envelope.jsx";
 import LoginModal from "../components/LoginModal.jsx";
 import Paper from "../components/Paper.jsx";
@@ -16,7 +17,6 @@ import { Link } from "../lib/router.jsx";
 import { crossesYear, isYearEnd } from "../lib/season.js";
 import { readSession, writeSession } from "../lib/storage.js";
 import { BACKEND_READY, takeKakaoToken } from "../lib/supabase.js";
-import { TERMS } from "./HomePage.jsx";
 
 const NOTIFY = [
   { id: "email", name: "이메일" },
@@ -39,8 +39,6 @@ export default function WritePage({ user, authError }) {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [login, setLogin] = useState(null); // null | "login" | "talk"
-  // [직접 선택]을 눌렀거나, 고른 날이 버튼에 없는 날이면 달력을 펼쳐요.
-  const [custom, setCustom] = useState(() => !TERMS.some((t) => t.day() === draft.openOn));
   const area = useRef(null);
   const set = (change) => setDraft((d) => ({ ...d, ...change }));
 
@@ -124,11 +122,7 @@ export default function WritePage({ user, authError }) {
             <Picker label="스티커" options={STICKERS} value={draft.sticker} onChange={(sticker) => set({ sticker })} render={(o) => <Sticker id={o.id} />} />
             <div>
               <h3 className="label">언제 열까?</h3>
-              <div className="chips small">
-                {TERMS.map((t) => <button type="button" key={t.label} aria-pressed={!custom && draft.openOn === t.day()} onClick={() => { setCustom(false); set(fitSlot(t.day(), draft.openTime)); }}>{t.label}</button>)}
-                <button type="button" className="wide" aria-pressed={custom} aria-expanded={custom} onClick={() => setCustom(true)}>직접 선택</button>
-              </div>
-              {custom && <DatePicker day={draft.openOn} onChange={(day) => set(fitSlot(day, draft.openTime))} />}
+              <DayChoice small day={draft.openOn} onChange={(day) => set(fitSlot(day, draft.openTime))} />
               <TimePicker day={draft.openOn} time={draft.openTime} onChange={(time) => set(fitSlot(draft.openOn, time))} />
             </div>
             <div>
