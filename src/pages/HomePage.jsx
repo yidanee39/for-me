@@ -31,7 +31,7 @@ export default function HomePage() {
         <div className="wrap hero-grid">
           <div className="hero-copy">
             <h1>{term.title}<br />잘 지내?</h1>
-            <p>편지 쓰고, 꾸미고, 봉인! 고른 날까지 나도 못 열어요.</p>
+            <p>편지 쓰고, 꾸미고, 봉인! 내가 고른 날까지 나도 못 열어요.</p>
           </div>
           <div className="hero-art">
             <EnvelopeFront envelope="pink" sticker="smile" createdAt={Date.now()} openAt={openAt} />

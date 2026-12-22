@@ -13,7 +13,7 @@ async function rpc(name, args) {
 const serverApi = {
   sealLetter: (d) =>
     rpc("seal_letter", {
-      p_body: d.body, p_from_name: d.fromName, p_open_at: openAtOf(d.openOn),
+      p_body: d.body, p_from_name: d.fromName, p_open_at: openAtOf(d.openOn, d.openTime),
       p_paper: d.paper, p_font: d.font, p_envelope: d.envelope, p_sticker: d.sticker,
       p_email: d.email || null,
     }),
@@ -31,7 +31,7 @@ export const deleteMyAccount = async () => (await rpc("delete_my_account")).kaka
 
 const MESSAGES = {
   LOGIN_REQUIRED: "로그인이 풀렸어요. 다시 로그인해 주세요.",
-  BAD_DATE: "여는 날은 내일부터 6개월 뒤까지 고를 수 있어요.",
+  BAD_DATE: "여는 때는 지금 이후부터 6개월 안에서 고를 수 있어요.",
   BAD_BODY: "편지는 1자부터 3,000자까지 쓸 수 있어요.",
   BAD_EMAIL: "이메일 주소를 다시 확인해 주세요.",
   DAILY_LIMIT: "하루에 10통까지 보낼 수 있어요. 내일 또 써 주세요.",

@@ -5,7 +5,7 @@ import LoginModal from "../components/LoginModal.jsx";
 import Paper from "../components/Paper.jsx";
 import ShareModal from "../components/ShareModal.jsx";
 import { api, errorMessage, isLoginError } from "../lib/api.js";
-import { korean } from "../lib/dates.js";
+import { korean, koreanTime } from "../lib/dates.js";
 import { Link } from "../lib/router.jsx";
 
 // 봉투를 열고 편지를 읽는 화면. token이 있으면 공개 링크로 들어온 사람이에요(로그인 필요 없음).
@@ -44,7 +44,7 @@ export default function LetterPage({ id, token, user }) {
   if (!letter) return token
     ? <Message title="편지를 찾을 수 없어요" action="나도 편지 쓰기"><p>보낸 사람이 공개를 껐거나 주소가 잘못됐어요.</p></Message>
     : <Message title="편지를 찾을 수 없어요" to="box" action="편지함 가기"><p>주소가 잘못됐거나 다른 계정으로 쓴 편지예요.</p></Message>;
-  if (letter.body === null) return <Message title="아직이에요!" to="box" action="편지함 가기"><EnvelopeFront {...letter} /><p>{korean(letter.openAt)}에 열려요.</p></Message>;
+  if (letter.body === null) return <Message title="아직이에요!" to="box" action="편지함 가기"><EnvelopeFront {...letter} /><p>{korean(letter.openAt)} {koreanTime(letter.openAt)}에 열려요.</p></Message>;
 
   if (step !== "open") {
     return (

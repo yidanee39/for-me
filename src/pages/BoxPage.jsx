@@ -5,7 +5,7 @@ import Sticker from "../components/Sticker.jsx";
 import WithdrawModal from "../components/WithdrawModal.jsx";
 import { api, errorMessage, isLoginError } from "../lib/api.js";
 import { signOut } from "../lib/auth.js";
-import { daysLeft, isOpenable, korean } from "../lib/dates.js";
+import { daysLeft, isOpenable, korean, koreanTime } from "../lib/dates.js";
 import { Link } from "../lib/router.jsx";
 import { BACKEND_READY } from "../lib/supabase.js";
 
@@ -92,7 +92,7 @@ export default function BoxPage({ user, authError }) {
               <EnvelopeFront {...l} />
               {asking === l.id ? remove(l) : (
                 <div className="row">
-                  <p><b>{daysLeft(l.openAt) || "오늘"}{daysLeft(l.openAt) > 0 && "일 남음"}</b><br />{korean(l.openAt)}</p>
+                  <p><b>{daysLeft(l.openAt) || "오늘"}{daysLeft(l.openAt) > 0 && "일 남음"}</b><br />{korean(l.openAt)}<br />{koreanTime(l.openAt)}</p>
                   <span>{api.arriveNow && <button className="btn small" onClick={() => run(api.arriveNow(l.id))}>바로 도착</button>}<button className="link" onClick={() => setAsking(l.id)}>버리기</button></span>
                 </div>
               )}

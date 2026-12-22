@@ -51,7 +51,6 @@ button, label { cursor: pointer; }
 .chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .chips button { border: 0; border-radius: 99px; background: rgb(255 255 255 / .55); min-height: 46px; padding: 4px; font-weight: 700; font-size: 15px; }
 .chips button[aria-pressed=true] { background: var(--white); box-shadow: inset 0 0 0 3px var(--ink); }
-.chips.small { margin-top: 10px; }
 .chips.small button { background: #ece6ff; }
 .chips.small button[aria-pressed=true] { background: var(--lime); }
 
@@ -113,6 +112,20 @@ div.sign { display: flex; justify-content: flex-end; gap: 6px; white-space: nowr
 .pick input:checked + .pick-art { box-shadow: 0 0 0 3px var(--white), 0 0 0 6px var(--ink); }
 .pick input:checked ~ .pick-name { font-weight: 800; }
 .pick input:focus-visible + .pick-art { outline: 3px solid var(--hot); outline-offset: 7px; }
+.label { margin: 0 0 10px; font: inherit; font-weight: 700; }
+.chips.small { margin: 0 0 10px; }
+.cal { background: #f2eeff; border-radius: 24px; padding: 12px 10px 14px; }
+.cal-head { display: flex; align-items: center; justify-content: space-between; }
+.cal-head b { font: 400 20px 'Bagel Fat One', sans-serif; }
+.cal-head .icon-btn:disabled { opacity: .3; cursor: default; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); margin-top: 6px; text-align: center; }
+.cal-grid span { font-size: 13px; font-weight: 700; color: var(--soft); padding: 4px 0; }
+.cal-grid button { aspect-ratio: 1; min-height: 40px; max-height: 50px; width: 100%; border: 0; padding: 0; border-radius: 16px; background: none; font-weight: 700; }
+.cal-grid button:disabled { color: #a89fc0; font-weight: 500; cursor: default; }
+.cal-grid button[aria-pressed=true] { background: var(--hot); color: var(--white); }
+.cal-time { display: grid; grid-template-columns: 1.4fr 1fr; gap: 8px; margin-top: 10px; }
+.cal-time select { width: 100%; min-height: 52px; padding: 8px 40px 8px 18px; border: 0; border-radius: 18px; font: inherit; font-size: 17px; font-weight: 700; color: inherit; appearance: none; -webkit-appearance: none; background: #f2eeff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5' fill='none' stroke='%2324143f' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 16px center / 13px; }
+.picked { margin-top: 12px; text-align: center; font-weight: 700; }
 .field { display: grid; gap: 7px; }
 .field input { width: 100%; min-height: 54px; padding: 8px 18px; border: 0; border-radius: 18px; background: #f2eeff; font-size: 17px; font-weight: 600; -webkit-appearance: none; appearance: none; text-align: left; }
 .field ::placeholder { color: var(--soft); font-weight: 500; }

@@ -1,8 +1,9 @@
-import { maxDay, minDay, addMonths } from "./dates.js";
+import { DEFAULT_TIME } from "../config.js";
+import { addMonths, firstSlot, maxDay } from "./dates.js";
 import { readLocal, writeLocal } from "./storage.js";
 
 const empty = () => ({
-  body: "", fromName: "", openOn: addMonths(3),
+  body: "", fromName: "", openOn: addMonths(3), openTime: DEFAULT_TIME,
   paper: "window", font: "basic", envelope: "pink", sticker: "heart",
 });
 
@@ -10,7 +11,7 @@ const empty = () => ({
 export function loadDraft() {
   const saved = readLocal("draft");
   const d = { ...empty(), ...(saved && typeof saved === "object" ? saved : {}) };
-  return d.openOn < minDay() || d.openOn > maxDay() ? { ...d, openOn: addMonths(3) } : d;
+  return d.openOn < firstSlot().day || d.openOn > maxDay() ? { ...d, openOn: addMonths(3) } : d;
 }
 export const saveDraft = (d) => writeLocal("draft", d);
 export const clearDraft = () => writeLocal("draft", null);

@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { MAX_BODY, MAX_NAME, OPEN_HOUR } from "../config.js";
+import { MAX_BODY, MAX_NAME } from "../config.js";
+import DatePicker from "../components/DatePicker.jsx";
 import { EnvelopeFront } from "../components/Envelope.jsx";
 import LoginModal from "../components/LoginModal.jsx";
 import Paper from "../components/Paper.jsx";
@@ -7,7 +8,7 @@ import Picker from "../components/Picker.jsx";
 import Sticker from "../components/Sticker.jsx";
 import { api, errorMessage, isLoginError } from "../lib/api.js";
 import { signOut } from "../lib/auth.js";
-import { korean, maxDay, minDay, openAtOf } from "../lib/dates.js";
+import { fitSlot, isOpenable, korean, koreanTime, openAtOf } from "../lib/dates.js";
 import { ENVELOPES, FONTS, PAPERS, STICKERS, paperSvg, svgUrl } from "../lib/designs.js";
 import { clearDraft, loadDraft, saveDraft } from "../lib/draft.js";
 import { Link } from "../lib/router.jsx";
@@ -48,6 +49,11 @@ export default function WritePage({ user }) {
   async function seal(e) {
     e.preventDefault();
     if (!user) return setLogin(true);
+    // 화면을 오래 열어 둬서 고른 시간이 지났으면 다시 고르게 해요.
+    if (isOpenable(openAtOf(draft.openOn, draft.openTime))) {
+      set(fitSlot(draft.openOn, draft.openTime));
+      return setError("고른 시간이 벌써 지났어요. 가장 빠른 시간으로 바꿔 뒀으니 확인하고 다시 눌러 주세요.");
+    }
     setBusy(true);
     setError("");
     try {
@@ -69,7 +75,7 @@ export default function WritePage({ user }) {
         <div className="wrap narrow">
           <EnvelopeFront {...done} stamped />
           <h1>봉인 완료!<br />{korean(done.openAt)}에 만나</h1>
-          <p>{done.mail ? `그날 오전 ${OPEN_HOUR}시쯤 메일로 알려 줄게요.` : `그날 오전 ${OPEN_HOUR}시부터 편지함에서 열 수 있어요.`}</p>
+          <p>{done.mail ? `${koreanTime(done.openAt)}쯤 메일로 알려 줄게요.` : `${koreanTime(done.openAt)}부터 편지함에서 열 수 있어요.`}</p>
           <Link className="btn" to="box">편지함 가기</Link>
         </div>
       </main>
@@ -80,18 +86,17 @@ export default function WritePage({ user }) {
     return (
       <main className="desk">
         <form className="wrap two" onSubmit={seal}>
-          <div className="stick"><EnvelopeFront envelope={draft.envelope} sticker={draft.sticker} createdAt={Date.now()} openAt={openAtOf(draft.openOn || minDay())} /></div>
+          <div className="stick"><EnvelopeFront envelope={draft.envelope} sticker={draft.sticker} createdAt={Date.now()} openAt={openAtOf(draft.openOn, draft.openTime)} /></div>
           <div className="panel">
             <Picker label="봉투" options={ENVELOPES} value={draft.envelope} onChange={(envelope) => set({ envelope })}
               render={(o) => <svg viewBox="0 0 60 42"><rect width="60" height="42" rx="8" fill={o.base} /><path d="M3 3L26 22q4 3 8 0L57 3" fill="none" stroke={o.deep} strokeWidth="4" strokeLinecap="round" /></svg>} />
             <Picker label="스티커" options={STICKERS} value={draft.sticker} onChange={(sticker) => set({ sticker })} render={(o) => <Sticker id={o.id} />} />
             <div>
-              <label className="field">언제 열까?
-                <input id="open-on" type="date" required value={draft.openOn} min={minDay()} max={maxDay()} onChange={(e) => set({ openOn: e.target.value })} />
-              </label>
+              <h3 className="label">언제 열까?</h3>
               <div className="chips small">
                 {TERMS.map((t) => <button type="button" key={t.label} aria-pressed={draft.openOn === t.day()} onClick={() => set({ openOn: t.day() })}>{t.label}</button>)}
               </div>
+              <DatePicker day={draft.openOn} time={draft.openTime} onChange={(day, time) => set(fitSlot(day, time))} />
             </div>
             {BACKEND_READY ? (
               <label className="field">도착하면 메일로 알려 줄까? (선택)
