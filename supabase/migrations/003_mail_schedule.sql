@@ -1,11 +1,10 @@
--- 5분마다 발송 함수를 부르는 예약 작업.
--- Supabase 대시보드 > SQL Editor 에서 아래 두 값을 바꾼 뒤 한 번 실행하세요.
+-- 003 메일 예약 발송 (docs/DESIGN.md 5장)
+-- 먼저 Supabase 대시보드의 Vault에 두 값을 넣어 주세요. 저장소에는 쓰지 않아요.
+--   project_url  예: https://<프로젝트 ID>.supabase.co
+--   cron_secret  Edge Function의 CRON_SECRET과 같은 값
 
 create extension if not exists pg_cron;
 create extension if not exists pg_net;
-
-select vault.create_secret('https://프로젝트ID.supabase.co', 'project_url');
-select vault.create_secret('여기에_CRON_SECRET과_같은_값', 'cron_secret');
 
 select cron.schedule('deliver-letters', '*/5 * * * *', $$
   select net.http_post(

@@ -1,15 +1,5 @@
-import type { ReactNode } from 'react'
-
-interface Props<T extends { id: string; name: string }> {
-  label: string
-  options: T[]
-  value: string
-  onChange: (id: string) => void
-  render: (option: T) => ReactNode
-}
-
-/** 옆으로 넘기며 고르는 디자인 목록 */
-export function Picker<T extends { id: string; name: string }>({ label, options, value, onChange, render }: Props<T>) {
+// 옆으로 넘기며 고르는 디자인 목록
+export default function Picker({ label, options, value, onChange, render }) {
   return (
     <fieldset className="picker">
       <legend>{label}</legend>
@@ -23,5 +13,5 @@ export function Picker<T extends { id: string; name: string }>({ label, options,
         ))}
       </div>
     </fieldset>
-  )
+  );
 }
