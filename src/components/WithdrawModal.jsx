@@ -32,6 +32,7 @@ export default function WithdrawModal({ count, onClose }) {
   return (
     <Modal title="정말 탈퇴할까요?" onClose={onClose}>
       <p>편지 {count}통과 계정이 바로 사라져요. 아직 안 열린 편지도 다시는 볼 수 없어요.</p>
+      <p>캘린더에 넣은 일정은 남아 있으니 직접 지워 주세요.</p>
       {error && <p className="note" role="alert">{error}</p>}
       <button className="btn danger" onClick={withdraw} disabled={busy}>{busy ? "지우는 중" : "모두 지우고 탈퇴하기"}</button>
     </Modal>
