@@ -20,14 +20,14 @@ import { readSession, writeSession } from "../lib/storage.js";
 import { BACKEND_READY, takeKakaoToken } from "../lib/supabase.js";
 
 const NOTIFY = [
-  { id: "calendar", name: "캘린더", hint: "알림이 울려요" },
   { id: "kakao", name: "카톡", hint: "조용히 도착해요" },
+  { id: "calendar", name: "캘린더", hint: "알림이 울려요" },
 ];
 
 export default function WritePage({ user, authError }) {
   const [draft, setDraft] = useState(() => {
     const d = loadDraft();
-    return NOTIFY.some((n) => n.id === d.notify) ? d : { ...d, notify: "calendar" };
+    return NOTIFY.some((n) => n.id === d.notify) ? d : { ...d, notify: "kakao" };
   });
   // 카카오 로그인에 다녀오면 봉투 단계로 돌아와요.
   const [stage, setStage] = useState(() => (readSession("stage") === "envelope" && draft.body.trim() ? "envelope" : "write"));
