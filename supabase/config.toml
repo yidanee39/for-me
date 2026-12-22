@@ -1,19 +1,9 @@
-project_id = "letter-to-future"
+project_id = "for-me"
 
-[auth]
-site_url = "http://localhost:5173"
-
-[auth.email]
-enable_signup = true
-
-[auth.email.template.magic_link]
-subject = "인증번호 {{ .Token }}"
-content_path = "./supabase/templates/code.html"
-
-[auth.email.template.confirmation]
-subject = "인증번호 {{ .Token }}"
-content_path = "./supabase/templates/code.html"
-
-# 예약 작업이 부르는 함수라 사용자 JWT 대신 CRON_SECRET으로 확인합니다.
+# 예약 작업이 부르는 함수라 사용자 토큰 대신 CRON_SECRET으로 확인해요.
 [functions.deliver-letters]
+verify_jwt = false
+
+# 로그인 확인은 함수 안에서 해요.
+[functions.kakao-connect]
 verify_jwt = false
