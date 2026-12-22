@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { MAX_BODY, MAX_NAME } from "../config.js";
+import { MAX_BODY, MAX_NAME, NOTICE_READY } from "../config.js";
 import CalendarButtons from "../components/CalendarButtons.jsx";
 import { TimePicker } from "../components/DatePicker.jsx";
 import DayChoice from "../components/DayChoice.jsx";
@@ -19,8 +19,8 @@ import { readSession, writeSession } from "../lib/storage.js";
 import { BACKEND_READY, takeKakaoToken } from "../lib/supabase.js";
 
 const NOTIFY = [
-  { id: "email", name: "이메일" },
-  { id: "kakao", name: "카톡" },
+  { id: "email", name: "이메일", soon: BACKEND_READY && !NOTICE_READY },
+  { id: "kakao", name: "카톡", soon: BACKEND_READY && !NOTICE_READY },
   { id: "calendar", name: "캘린더" },
   { id: "none", name: "안 받기" },
 ];
@@ -30,7 +30,10 @@ const SENT = {
 };
 
 export default function WritePage({ user, authError }) {
-  const [draft, setDraft] = useState(loadDraft);
+  const [draft, setDraft] = useState(() => {
+    const d = loadDraft();
+    return NOTIFY.some((n) => n.id === d.notify && !n.soon) ? d : { ...d, notify: "calendar" };
+  });
   // 카카오 로그인에 다녀오면 봉투 단계로 돌아와요. 이메일은 탭을 닫으면 사라지는 곳에만 둬요.
   const [stage, setStage] = useState(() => (readSession("stage") === "envelope" && draft.body.trim() ? "envelope" : "write"));
   const [email, setEmail] = useState(() => readSession("email") ?? "");
@@ -128,8 +131,9 @@ export default function WritePage({ user, authError }) {
             <div>
               <h3 className="label">도착하면 어떻게 알려 줄까?</h3>
               <div className="chips small" role="group" aria-label="알림 방법">
-                {NOTIFY.map((n) => <button type="button" key={n.id} aria-pressed={draft.notify === n.id} onClick={() => { setError(""); set({ notify: n.id }); }}>{n.name}</button>)}
+                {NOTIFY.map((n) => <button type="button" key={n.id} disabled={n.soon} aria-pressed={draft.notify === n.id} onClick={() => { setError(""); set({ notify: n.id }); }}>{n.name}</button>)}
               </div>
+              {NOTIFY.some((n) => n.soon) && <p className="soon">이메일과 카톡 알림은 준비 중이에요.</p>}
               {draft.notify === "email" && (BACKEND_READY ? (
                 <label className="field">
                   <input id="email" type="email" required autoComplete="email" aria-label="이메일 주소" maxLength={254} value={email} onChange={(e) => setEmail(e.target.value)} placeholder="이메일 주소" />

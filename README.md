@@ -11,7 +11,7 @@
 - 도착하면 봉투를 열어 읽고, 이미지로 저장하거나 X·스레드 등에 공유하기
 - 도착 알림 고르기: 이메일, 카톡 '나에게 보내기'(폰 알림 없음), 캘린더에 추가
 
-로그인은 카카오로 하고, 이름·이메일·프로필 사진은 받지 않아요. 지금은 서버를 연결하기 전이라 **체험 모드**예요. 편지는 브라우저에만 저장돼요.
+로그인은 카카오로 하고, 이름·이메일·프로필 사진은 받지 않아요. 메일·카톡 알림은 준비 중이에요.
 
 ## 문서
 
@@ -26,7 +26,9 @@ npm run dev      # http://localhost:5173/for-me/
 npm run build    # dist/
 ```
 
-## 서버 연결하기
+## 서버 새로 만들 때
+
+지금 서버는 이미 연결돼 있어요. 처음부터 다시 만들 때만 1~5번이 필요해요. 알림은 아직이라 아래 '도착 알림'을 따라 켜면 돼요.
 
 직관갈래와 **다른** Supabase 프로젝트를 새로 만들어요. 표 이름이 겹쳐요.
 
@@ -52,7 +54,8 @@ npm run build    # dist/
    ```
 3. `Vault`에 `project_url`(프로젝트 주소)과 `cron_secret`(위 `CRON_SECRET`과 같은 값)을 넣고 `003_mail_schedule.sql`을 실행해요.
 4. `KAKAO_TOKEN_KEY`는 나중에 바꾸지 않아요. 바꾸면 기다리던 카톡 알림을 보낼 수 없어요.
-5. 확인: 이메일이나 카톡을 골라 한 통 봉한 뒤 SQL Editor에서 날짜를 당겨요. 5분 안에 와요.
+5. `src/config.js`의 `NOTICE_READY`를 `true`로 바꿔요.
+6. 확인: 이메일이나 카톡을 골라 한 통 봉한 뒤 SQL Editor에서 날짜를 당겨요. 5분 안에 와요.
    ```sql
    update letters set open_at = now(), mail_next_at = now()
     where id = (select id from letters order by created_dt desc limit 1);
