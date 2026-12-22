@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { MAX_BODY, MAX_NAME, NOTICE_READY } from "../config.js";
+import { MAX_BODY, MAX_NAME } from "../config.js";
 import CalendarButtons from "../components/CalendarButtons.jsx";
 import { TimePicker } from "../components/DatePicker.jsx";
 import DayChoice from "../components/DayChoice.jsx";
@@ -19,24 +19,17 @@ import { readSession, writeSession } from "../lib/storage.js";
 import { BACKEND_READY, takeKakaoToken } from "../lib/supabase.js";
 
 const NOTIFY = [
-  { id: "email", name: "이메일", soon: BACKEND_READY && !NOTICE_READY },
-  { id: "kakao", name: "카톡", soon: BACKEND_READY && !NOTICE_READY },
-  { id: "calendar", name: "캘린더" },
-  { id: "none", name: "안 받기" },
+  { id: "calendar", name: "캘린더", hint: "알림이 울려요" },
+  { id: "kakao", name: "카톡", hint: "조용히 도착해요" },
 ];
-const SENT = {
-  email: (t) => `${t}쯤 메일로 알려 줄게요.`,
-  kakao: (t) => `${t}쯤 카톡 ‘나와의 채팅’으로 보낼게요.`,
-};
 
 export default function WritePage({ user, authError }) {
   const [draft, setDraft] = useState(() => {
     const d = loadDraft();
-    return NOTIFY.some((n) => n.id === d.notify && !n.soon) ? d : { ...d, notify: "calendar" };
+    return NOTIFY.some((n) => n.id === d.notify) ? d : { ...d, notify: "calendar" };
   });
-  // 카카오 로그인에 다녀오면 봉투 단계로 돌아와요. 이메일은 탭을 닫으면 사라지는 곳에만 둬요.
+  // 카카오 로그인에 다녀오면 봉투 단계로 돌아와요.
   const [stage, setStage] = useState(() => (readSession("stage") === "envelope" && draft.body.trim() ? "envelope" : "write"));
-  const [email, setEmail] = useState(() => readSession("email") ?? "");
   const [done, setDone] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -47,7 +40,6 @@ export default function WritePage({ user, authError }) {
 
   useEffect(() => { if (!done) saveDraft(draft); }, [draft, done]);
   useEffect(() => { writeSession("stage", done ? null : stage); window.scrollTo(0, 0); }, [stage, done]);
-  useEffect(() => { writeSession("email", done ? null : email || null); }, [email, done]);
 
   // '나에게 보내기'에 동의하고 돌아왔으면 연결을 마쳐요.
   useEffect(() => {
@@ -87,7 +79,7 @@ export default function WritePage({ user, authError }) {
     setBusy(true);
     setError("");
     try {
-      const letter = await api.sealLetter({ ...draft, email: email.trim() });
+      const letter = await api.sealLetter(draft);
       clearDraft();
       setDone(letter);
     } catch (err) {
@@ -106,7 +98,7 @@ export default function WritePage({ user, authError }) {
         <div className="wrap narrow">
           <EnvelopeFront {...done} stamped />
           <h1>봉인 완료!<br />{crossesYear(done) ? "달라진 모습으로 만나" : `${korean(done.openAt)}에 만나`}</h1>
-          <p>{korean(done.openAt)} {(SENT[done.channel] ?? ((t) => `${t}부터 편지함에서 열 수 있어요.`))(koreanTime(done.openAt))}</p>
+          <p>{korean(done.openAt)} {koreanTime(done.openAt)}{done.channel === "kakao" ? "쯤 카톡 ‘나와의 채팅’으로 보낼게요." : "부터 편지함에서 열 수 있어요."}</p>
           {draft.notify === "calendar" && <CalendarButtons openAt={done.openAt} />}
           <Link className="btn" to="box">편지함 가기</Link>
         </div>
@@ -130,19 +122,13 @@ export default function WritePage({ user, authError }) {
             </div>
             <div>
               <h3 className="label">도착하면 어떻게 알려 줄까?</h3>
-              <div className="chips small" role="group" aria-label="알림 방법">
-                {NOTIFY.map((n) => <button type="button" key={n.id} disabled={n.soon} aria-pressed={draft.notify === n.id} onClick={() => { setError(""); set({ notify: n.id }); }}>{n.name}</button>)}
+              <div className="chips small notify" role="group" aria-label="알림 방법">
+                {NOTIFY.map((n) => (
+                  <button type="button" key={n.id} aria-pressed={draft.notify === n.id} onClick={() => { setError(""); set({ notify: n.id }); }}>{n.name}<small>{n.hint}</small></button>
+                ))}
               </div>
-              {NOTIFY.some((n) => n.soon) && <p className="soon">이메일과 카톡 알림은 준비 중이에요.</p>}
-              {draft.notify === "email" && (BACKEND_READY ? (
-                <label className="field">
-                  <input id="email" type="email" required autoComplete="email" aria-label="이메일 주소" maxLength={254} value={email} onChange={(e) => setEmail(e.target.value)} placeholder="이메일 주소" />
-                  <small>주소는 알림을 보낸 직후 삭제돼요. 메일에는 편지 내용을 넣지 않아요.</small>
-                </label>
-              ) : <p className="tip">적은 주소로 도착 알림이 가요. 주소는 보낸 직후 삭제돼요. <b>체험 모드에서는 가지 않아요.</b></p>)}
               {draft.notify === "kakao" && <p className="tip">카톡 ‘나와의 채팅’에 도착해요. <b>폰 알림은 울리지 않아요.</b> 카카오 정책이라 바꿀 수 없어요.{!BACKEND_READY && " 체험 모드에서는 가지 않아요."}</p>}
               {draft.notify === "calendar" && <p className="tip">봉인하고 나면 내 캘린더에 넣는 버튼이 나와요. 그 시간에 캘린더 앱이 알려 줘요.</p>}
-              {draft.notify === "none" && <p className="tip">그때 편지함에 직접 들어와서 열어 주세요.</p>}
             </div>
             {notice && <p className="note ok" role="status">{notice}</p>}
             {error && <p className="note" role="alert">{error}</p>}

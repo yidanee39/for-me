@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { NOTICE_READY } from "../config.js";
 import DayChoice, { TERMS } from "../components/DayChoice.jsx";
 import { EnvelopeFront } from "../components/Envelope.jsx";
 import Sticker from "../components/Sticker.jsx";
@@ -57,7 +56,7 @@ export default function HomePage() {
             <li><b>{future}</b>언제 열어 볼 수 있어?</li>
             <li className="me">네가 고른 날! 길어도 6개월 안이야. 그 전엔 나도 못 봐</li>
             <li><b>{future}</b>까먹으면 어떡해</li>
-            <li className="me">{NOTICE_READY ? "알림 받을 방법을 고를 수 있어! 이메일, 카톡, 캘린더 중에 골라" : "알림 받을 방법을 고를 수 있어! 지금은 캘린더, 이메일이랑 카톡은 곧 열려"}</li>
+            <li className="me">알림 받을 방법을 고를 수 있어! 캘린더나 카톡 중에 골라</li>
             <li><b>{future}</b>가입할 때 이것저것 물어봐?</li>
             <li className="me">아니, 카카오로 로그인만. 이름도 프로필도 안 받아</li>
             <li><b>{future}</b>좋아, {me}. 기다릴게</li>

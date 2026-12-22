@@ -23,7 +23,7 @@ const patch = (id, change) => save(load().map((l) => (l.id === id ? { ...l, ...c
 const hide = (l) => (isOpenable(l.openAt) ? l : { ...l, body: null });
 
 export const demoApi = {
-  async sealLetter({ openOn, openTime, email: _email, notify: _notify, ...d }) {
+  async sealLetter({ openOn, openTime, notify: _notify, ...d }) {
     const letter = { ...base, ...d, id: `demo-${Date.now().toString(36)}`, createdAt: new Date().toISOString(), openAt: openAtOf(openOn, openTime) };
     save([...load(), letter]);
     return hide(letter);

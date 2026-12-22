@@ -15,8 +15,7 @@ const serverApi = {
     rpc("seal_letter", {
       p_body: d.body, p_from_name: d.fromName, p_open_at: openAtOf(d.openOn, d.openTime),
       p_paper: d.paper, p_font: d.font, p_envelope: d.envelope, p_sticker: d.sticker,
-      p_channel: ["email", "kakao"].includes(d.notify) ? d.notify : null,
-      p_email: d.notify === "email" ? d.email : null,
+      p_channel: d.notify === "kakao" ? "kakao" : null, // 캘린더는 기기에서만 해요
     }),
   listLetters: () => rpc("list_letters"),
   openLetter: (id) => rpc("open_letter", { p_id: id }),
@@ -41,7 +40,6 @@ const MESSAGES = {
   LOGIN_REQUIRED: "로그인이 풀렸어요. 다시 로그인해 주세요.",
   BAD_DATE: "여는 때는 지금 이후부터 6개월 안에서 고를 수 있어요.",
   BAD_BODY: "편지는 1자부터 3,000자까지 쓸 수 있어요.",
-  BAD_EMAIL: "이메일 주소를 다시 확인해 주세요.",
   KAKAO_REQUIRED: "카톡으로 받으려면 먼저 연결해 주세요.",
   KAKAO_NO_CONSENT: "‘카카오톡 메시지 전송’에 동의해야 카톡으로 받을 수 있어요. 다시 연결하거나 다른 방법을 골라 주세요.",
   KAKAO_FAILED: "카톡을 연결하지 못했어요. 다시 시도하거나 다른 방법을 골라 주세요.",

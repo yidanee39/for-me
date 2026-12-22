@@ -121,8 +121,9 @@ div.sign { display: flex; justify-content: flex-end; gap: 6px; white-space: nowr
 .day-choice .cal { width: 100%; }
 .hero .cal { background: rgb(255 255 255 / .6); }
 .hero .cal-grid button:disabled { color: #8d80ad; }
-.chips button:disabled { opacity: .45; cursor: default; }
-.soon { font-size: 14px; color: var(--soft); margin: -2px 0 10px; }
+.notify { grid-template-columns: 1fr 1fr; }
+.notify button { min-height: 62px; border-radius: 22px; font-size: 16px; line-height: 1.35; }
+.notify small { display: block; font-size: 13px; font-weight: 500; }
 .tip { font-size: 14.5px; background: #f2eeff; border-radius: 18px; padding: 12px 16px; }
 .note.ok { background: #e6fba0; color: var(--ink); }
 .cal { background: #f2eeff; border-radius: 24px; padding: 12px 10px 14px; }

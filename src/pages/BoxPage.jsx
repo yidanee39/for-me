@@ -10,7 +10,6 @@ import { Link } from "../lib/router.jsx";
 import { BACKEND_READY } from "../lib/supabase.js";
 
 const NOTICE = {
-  email: "메일로 알려 줄게요",
   kakao: "카톡 나와의 채팅으로 보낼게요",
   failed: "알림이 끊겼어요. 그날 직접 들어와 주세요",
 };

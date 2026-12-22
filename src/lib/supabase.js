@@ -4,7 +4,7 @@ import { STORAGE_PREFIX, readLocal, writeLocal } from "./storage.js";
 // 서버(Supabase) 연결 스위치
 //
 // 지금은 켜져 있어요. 주소와 공개 키는 .env에 있어요.
-// false로 바꾸면 체험 모드예요: 편지는 이 브라우저에만 저장하고 로그인도 메일도 없어요.
+// false로 바꾸면 체험 모드예요: 편지는 이 브라우저에만 저장하고 로그인도 카톡 알림도 없어요.
 // ─────────────────────────────────────────────────────────────
 export const BACKEND_READY = true;
 

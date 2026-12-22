@@ -14,7 +14,7 @@ export default function LoginModal({ reason, talk = false, onClose }) {
       <label className="check"><input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />로그인 유지</label>
       {error && <p className="note" role="alert">{error}</p>}
       {talk && <p className="soft">‘카카오톡 메시지 전송’에 동의해 주세요. 알림을 보내는 데 필요한 연결 정보만 암호화해 두고, 다 보내면 지워요. 친구 목록이나 대화는 볼 수 없어요.</p>}
-      <p className="soft"><b>개인정보는 받지 않아요.</b> {!talk && "카카오에서는 회원을 구분하는 번호만 받아요. "}이름, 프로필 사진, 카카오계정 이메일은 저장하지 않아요.</p>
+      <p className="soft"><b>개인정보는 받지 않아요.</b> {!talk && "카카오에서는 회원을 구분하는 번호만 받아요. "}이름, 프로필 사진, 이메일, 전화번호는 저장하지 않아요.</p>
     </Modal>
   );
 }
