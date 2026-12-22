@@ -47,7 +47,7 @@ export default function WritePage({ user, authError }) {
     writeSession("talk", null);
     setBusy(true);
     connectKakao(takeKakaoToken())
-      .then(() => setNotice("카톡을 연결했어요. 이제 봉인하기를 눌러 주세요."))
+      .then(() => setNotice("동의했어요. 이제 봉인하기를 눌러 주세요."))
       .catch((e) => setError(errorMessage(e)))
       .finally(() => setBusy(false));
   }, [user]);
@@ -137,7 +137,7 @@ export default function WritePage({ user, authError }) {
             <button type="button" className="link" onClick={() => setStage("write")}>편지 다시 보기</button>
           </div>
         </form>
-        {login && <LoginModal talk={login === "talk"} reason={login === "talk" ? "카톡으로 받으려면 카카오에서 한 번만 동의해 주세요. 쓰던 편지는 그대로 있어요." : "편지를 맡아 두려면 로그인이 필요해요. 쓰던 편지는 그대로 있어요."} onClose={() => setLogin(null)} />}
+        {login && <LoginModal talk={login === "talk"} user={user} reason={login === "talk" ? "한 번만 동의하면 다음부터는 바로 봉인할 수 있어요. 쓰던 편지는 그대로 있어요." : "편지를 맡아 두려면 로그인이 필요해요. 쓰던 편지는 그대로 있어요."} onClose={() => setLogin(null)} />}
       </main>
     );
   }
