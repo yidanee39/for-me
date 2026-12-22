@@ -13,7 +13,7 @@ export default function LoginModal({ reason, onClose }) {
       <button className="btn kakao" onClick={login}>카카오로 로그인</button>
       <label className="check"><input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />로그인 유지</label>
       {error && <p className="note" role="alert">{error}</p>}
-      <p className="soft"><b>개인정보는 받지 않아요.</b> 카카오에서는 회원을 구분하는 번호만 받아요. 이름, 프로필 사진, 이메일, 전화번호는 저장하지 않아요.</p>
+      <p className="soft"><b>개인정보는 받지 않아요.</b> 카카오에서는 회원을 구분하는 번호만 받아요. 이름, 프로필 사진, 카카오계정 이메일은 저장하지 않아요.</p>
     </Modal>
   );
 }
