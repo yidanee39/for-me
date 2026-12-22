@@ -111,7 +111,7 @@ export default function WritePage({ user, authError }) {
     return (
       <main className="desk">
         <form className="wrap two" onSubmit={seal}>
-          <div className="stick"><EnvelopeFront envelope={draft.envelope} sticker={draft.sticker} createdAt={Date.now()} openAt={openAtOf(draft.openOn, draft.openTime)} /></div>
+          <div className="stick"><button type="button" className="btn small plain to-letter" onClick={() => setStage("write")}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7" /></svg>편지 고쳐 쓰기</button><EnvelopeFront envelope={draft.envelope} sticker={draft.sticker} createdAt={Date.now()} openAt={openAtOf(draft.openOn, draft.openTime)} /></div>
           <div className="panel">
             <Picker label="봉투" options={ENVELOPES} value={draft.envelope} onChange={(envelope) => set({ envelope })}
               render={(o) => <svg viewBox="0 0 60 40" shapeRendering="crispEdges"><path d="M0 0h60v40H0z" fill={INK} /><path d="M2 2h56v36H2z" fill={o.base} /><path d={stairs(56, 22, 2)} transform="translate(2 4)" fill={INK} /><path d={stairs(56, 22, 2)} transform="translate(2 2)" fill={o.deep} /></svg>} />
@@ -135,7 +135,7 @@ export default function WritePage({ user, authError }) {
             {error && <p className="note" role="alert">{error}</p>}
             <button className="btn big" disabled={busy}>{busy ? "봉하는 중" : "봉인하기"}</button>
             <p className="soft">봉인하면 그날까지 읽거나 고칠 수 없어요.{!user && <><br />봉인할 때 카카오 로그인이 필요해요.</>}</p>
-            <button type="button" className="link" onClick={() => setStage("write")}>편지 다시 보기</button>
+            <button type="button" className="link" onClick={() => setStage("write")}>편지 고쳐 쓰기</button>
           </div>
         </form>
         {login && <LoginModal talk={login === "talk"} user={user} reason={login === "talk" ? "한 번만 동의하면 다음부터는 바로 봉인할 수 있어요. 쓰던 편지는 그대로 있어요." : "편지를 맡아 두려면 로그인이 필요해요. 쓰던 편지는 그대로 있어요."} onClose={() => setLogin(null)} />}
