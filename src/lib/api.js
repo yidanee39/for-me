@@ -20,6 +20,7 @@ const serverApi = {
   listLetters: () => rpc("list_letters"),
   openLetter: (id) => rpc("open_letter", { p_id: id }),
   shareLetter: (id, on) => rpc("share_letter", { p_id: id, p_on: on }),
+  openLetterByCode: (code) => rpc("open_letter_by_code", { p_code: code }),
   readSharedLetter: (token) => rpc("read_shared_letter", { p_token: token }),
   deleteLetter: (id) => rpc("delete_letter", { p_id: id }),
 };

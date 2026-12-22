@@ -117,6 +117,8 @@ div.sign { display: flex; justify-content: flex-end; gap: 6px; white-space: nowr
 .panel { background: var(--white); padding: 22px 18px; display: grid; gap: 22px; box-shadow: var(--pop); }
 .panel .link { justify-self: center; margin-top: -10px; }
 .panel .soft { text-align: center; margin-top: -6px; }
+.to-letter { gap: 8px; margin: 0 0 24px 4px; }
+.to-letter svg { width: 18px; fill: none; stroke: currentColor; stroke-width: 3.4; shape-rendering: crispEdges; }
 .picker { border: 0; margin: 0; padding: 0; }
 .picker legend, .label { font: 700 16px/1.4 var(--pixel); padding: 0; }
 .picker-row { display: flex; gap: 14px; overflow-x: auto; margin: 4px -18px 0; padding: 8px 22px 8px; scrollbar-width: none; }
@@ -184,6 +186,11 @@ div.sign { display: flex; justify-content: flex-end; gap: 6px; white-space: nowr
 @keyframes flap { 0% { animation-timing-function: steps(4); } 60% { z-index: 2; transform: rotateX(100deg); animation-timing-function: steps(3); } 61% { z-index: -1; transform: rotateX(100deg); } to { transform: rotateX(180deg); z-index: -1; } }
 @keyframes rise { to { transform: translateY(-64%); } }
 @keyframes burst { 0% { opacity: 1; transform: rotate(var(--a)) translateX(20px) rotate(calc(var(--a) * -1)) scale(.4); } 100% { opacity: 1; transform: rotate(var(--a)) translateX(160px) rotate(calc(var(--a) * -1)) scale(1); } }
+
+/* 카톡 알림에서 오는 화면: 봉투와 맨 아래 홈 버튼만 */
+.solo { margin-top: 0; border-top: 0; }
+.stage.solo { grid-template-rows: 1fr auto; align-content: stretch; align-items: center; padding-block: 40px calc(34px + env(safe-area-inset-bottom)); }
+.go-home { width: calc(100% - 48px); max-width: 412px; margin: 32px auto 0; }
 
 /* 편지함 */
 .box { padding-block: 26px 130px; }

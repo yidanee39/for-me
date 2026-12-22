@@ -7,7 +7,7 @@ import { BASE } from "../lib/router.jsx";
 import { BACKEND_READY } from "../lib/supabase.js";
 import Modal from "./Modal.jsx";
 
-export default function ShareModal({ letter, onShared, onClose }) {
+export default function ShareModal({ letter, onShared, onClose, link: canLink = true }) {
   const [file, setFile] = useState(null);
   const [preview, setPreview] = useState("");
   const [busy, setBusy] = useState(false);
@@ -64,16 +64,17 @@ export default function ShareModal({ letter, onShared, onClose }) {
     }
   }
 
+  // canLink: 공개 링크는 로그인한 본인만 켤 수 있어요.
   return (
     <Modal title="자랑하기" onClose={onClose}>
       <div className="preview">{preview ? <img src={preview} alt="편지 이미지 미리보기" /> : <p>이미지 만드는 중</p>}</div>
       <button className="btn" onClick={save} disabled={!file}>이미지 저장</button>
       {file && navigator.canShare?.({ files: [file] }) && <button className="btn ghost" onClick={share}>X, 스레드, 인스타로 보내기</button>}
-      <label className="switch">
+      {canLink && <label className="switch">
         <input type="checkbox" role="switch" checked={!!token} disabled={busy} onChange={(e) => toggle(e.target.checked)} />
         <span><b>공개 링크</b><br />링크를 아는 사람은 누구나 읽을 수 있어요. 언제든 끌 수 있어요.</span>
-      </label>
-      {token && (
+      </label>}
+      {canLink && token && (
         <>
           <p className="url">{link}</p>
           <div className="trio">

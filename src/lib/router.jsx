@@ -5,6 +5,7 @@ export const BASE = import.meta.env.BASE_URL;
 
 // /for-me/             → { name: "home" }
 // /for-me/?s={토큰}    → { name: "shared", token } 공개한 편지. 링크 미리보기가 나오도록 실제로 있는 주소를 써요
+// /for-me/?l={코드}    → { name: "code", code } 카톡 알림에서 오는, 봉투만 있는 화면(로그인 없이)
 // /for-me/write        → { name: "write" }
 // /for-me/box          → { name: "box" }
 // /for-me/letter/{id}  → { name: "letter", id }
@@ -15,6 +16,8 @@ export function parseRoute(url) {
   const parts = pathname.slice(BASE.length).split("/").filter(Boolean);
   if (parts.length === 0 || parts[0] === "index.html") {
     const token = searchParams.get("s");
+    const code = searchParams.get("l");
+    if (code) return { name: "code", code };
     return token ? { name: "shared", token } : { name: "home" };
   }
   if (parts.length === 1 && (parts[0] === "write" || parts[0] === "box")) return { name: parts[0] };
