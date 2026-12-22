@@ -12,6 +12,7 @@ const empty = () => ({
 export function loadDraft() {
   const saved = readLocal("draft");
   const d = { ...empty(), ...(saved && typeof saved === "object" ? saved : {}) };
+  d.openTime = `${d.openTime.slice(0, 2)}:00`; // 분까지 고르던 때의 초안
   return d.openOn < firstSlot().day || d.openOn > maxDay() ? { ...d, openOn: addMonths(3) } : d;
 }
 export const saveDraft = (d) => writeLocal("draft", d);

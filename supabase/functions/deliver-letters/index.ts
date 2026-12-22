@@ -1,4 +1,4 @@
-// 개봉할 때가 된 편지의 도착 알림을 메일이나 카톡으로 보내요. pg_cron이 5분마다 불러요.
+// 개봉할 때가 된 편지의 도착 알림을 메일이나 카톡으로 보내요. pg_cron이 매시 정각에 불러요.
 // 알림에는 편지 내용도 보낸 이름도 넣지 않아요. 남의 주소를 적어도 괴롭히는 데 쓸 수 없게 하려는 거예요.
 import nodemailer from 'npm:nodemailer@7'
 import { adminDb, boxLink, env } from '../_shared/common.ts'
@@ -53,14 +53,20 @@ Deno.serve(async (req) => {
     return tokens.access
   }
 
-  const { data, error } = await db.rpc('claim_due_notices', { p_limit: 15 })
-  if (error) return Response.json({ error: error.message }, { status: 500 })
-
+  // 한 시간에 한 번만 불리니 남은 알림이 없어질 때까지 보내요. 함수 실행 한도(150초) 전에 멈추고 나머지는 다음 정각에 보내요.
+  const stopAt = Date.now() + 100_000
   let sent = 0
   let failed = 0
   // 같은 사람의 편지가 여러 통이면 토큰을 한 번만 써요.
   const access = new Map<string, Promise<string>>()
-  for (const n of data as Notice[]) {
+  while (Date.now() < stopAt) {
+    const { data, error } = await db.rpc('claim_due_notices', { p_limit: 10 })
+    if (error) return Response.json({ error: error.message, sent, failed }, { status: 500 })
+    if (!data.length) break
+    for (const n of data as Notice[]) await deliver(n)
+  }
+
+  async function deliver(n: Notice) {
     let problem: string | null = null
     let fatal = false
     try {
@@ -78,7 +84,7 @@ Deno.serve(async (req) => {
     if (done.error) console.error('상태 저장 실패', n.id, done.error.message)
     if (fatal) await db.rpc('drop_kakao_link', { p_user: n.userId })
     if (problem) { failed++; console.error('알림 실패', n.channel, n.id) } else sent++
-    await new Promise((r) => setTimeout(r, 300))
+    await new Promise((r) => setTimeout(r, 200))
   }
 
   // 두 달이 지나면 못 쓰는 카카오 토큰을 미리 새로 받아 둬요.

@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { TIME_STEP } from "../config.js";
 import { firstSlot, hourName, korean, koreanTime, maxDay, openAtOf } from "../lib/dates.js";
 
 const pad = (n) => String(n).padStart(2, "0");
@@ -38,23 +37,17 @@ export default function DatePicker({ day, onChange }) {
   );
 }
 
-// 여는 시간 고르기. 이미 지난 시간은 고를 수 없어요.
+// 여는 시간 고르기(정각만). 이미 지난 시간은 고를 수 없어요.
 export function TimePicker({ day, time, onChange }) {
-  const [hour, minute] = time.split(":");
   const first = firstSlot();
-  const isFirst = day === first.day;
-  const [firstHour, firstMinute] = first.time.split(":");
-
   return (
     <>
-      <div className="cal-time">
-        <select id="open-hour" aria-label="시" value={hour} onChange={(e) => onChange(`${e.target.value}:${minute}`)}>
-          {range(24).map((h) => <option key={h} value={pad(h)} disabled={isFirst && pad(h) < firstHour}>{hourName(h)}</option>)}
-        </select>
-        <select id="open-minute" aria-label="분" value={minute} onChange={(e) => onChange(`${hour}:${e.target.value}`)}>
-          {range(60 / TIME_STEP).map((i) => pad(i * TIME_STEP)).map((v) => <option key={v} value={v} disabled={isFirst && hour === firstHour && v < firstMinute}>{v}분</option>)}
-        </select>
-      </div>
+      <select id="open-hour" className="hour" aria-label="여는 시간" value={time} onChange={(e) => onChange(e.target.value)}>
+        {range(24).map((h) => {
+          const t = `${pad(h)}:00`;
+          return <option key={t} value={t} disabled={day === first.day && t < first.time}>{hourName(h)}</option>;
+        })}
+      </select>
       <p className="picked">{korean(openAtOf(day, time))} {koreanTime(openAtOf(day, time))}에 열려요</p>
     </>
   );

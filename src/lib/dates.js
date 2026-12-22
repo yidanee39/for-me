@@ -1,4 +1,4 @@
-import { DEFAULT_TIME, MAX_MONTHS, TIME_STEP } from "../config.js";
+import { DEFAULT_TIME, MAX_MONTHS } from "../config.js";
 
 // 날짜는 기기 시간대와 상관없이 모두 한국 시간이에요.
 const pad = (n) => String(n).padStart(2, "0");
@@ -25,10 +25,9 @@ export function addMonths(n, from = today()) {
   return new Date(Date.UTC(y, m - 1 + n, Math.min(d, last))).toISOString().slice(0, 10);
 }
 
-// 지금부터 10분 뒤 이후로, 고를 수 있는 가장 빠른 날짜와 시간
+// 고를 수 있는 가장 빠른 때. 알림을 매시 정각에 보내서 시간은 정각만 있어요. 정각까지 10분이 안 남았으면 그다음 시간이에요.
 export function firstSlot() {
-  const step = TIME_STEP * 6e4;
-  const at = Math.ceil((Date.now() + step) / step) * step;
+  const at = Math.ceil((Date.now() + 6e5) / 36e5) * 36e5;
   return { day: dayOf(at), time: timeOf(at) };
 }
 export const maxDay = () => addMonths(MAX_MONTHS);
