@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import CalendarButtons from "../components/CalendarButtons.jsx";
 import { EnvelopeFront } from "../components/Envelope.jsx";
 import LoginModal from "../components/LoginModal.jsx";
 import Sticker from "../components/Sticker.jsx";
@@ -17,6 +18,7 @@ const NOTICE = {
 export default function BoxPage({ user, authError }) {
   const [letters, setLetters] = useState(null);
   const [asking, setAsking] = useState(null);
+  const [adding, setAdding] = useState(null); // 캘린더 버튼을 펼친 편지
   const [error, setError] = useState("");
   const [modal, setModal] = useState(null);
 
@@ -102,9 +104,10 @@ export default function BoxPage({ user, authError }) {
                   {asking === l.id ? remove(l) : (
                     <div className="row">
                       <p><b>{daysLeft(l.openAt) || "오늘"}{daysLeft(l.openAt) > 0 && "일 남음"}</b><br />{korean(l.openAt)}<br />{koreanTime(l.openAt)}{NOTICE[l.mail === "failed" ? "failed" : l.channel] && <><br /><small>{NOTICE[l.mail === "failed" ? "failed" : l.channel]}</small></>}</p>
-                      <span>{api.arriveNow && <button className="btn small" onClick={() => run(api.arriveNow(l.id))}>바로 도착</button>}<button className="link" onClick={() => setAsking(l.id)}>버리기</button></span>
+                      <span>{api.arriveNow && <button className="btn small" onClick={() => run(api.arriveNow(l.id))}>바로 도착</button>}<button className="link" aria-expanded={adding === l.id} onClick={() => setAdding(adding === l.id ? null : l.id)}>캘린더에 넣기</button><button className="link" onClick={() => setAsking(l.id)}>버리기</button></span>
                     </div>
                   )}
+                  {adding === l.id && asking !== l.id && <CalendarButtons openAt={l.openAt} />}
                 </li>
               ))}
             </ul>

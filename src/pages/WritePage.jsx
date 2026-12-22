@@ -13,6 +13,7 @@ import { signOut } from "../lib/auth.js";
 import { fitSlot, isOpenable, korean, koreanTime, openAtOf } from "../lib/dates.js";
 import { ENVELOPES, FONTS, PAPERS, STICKERS, paperSvg, svgUrl } from "../lib/designs.js";
 import { clearDraft, loadDraft, saveDraft } from "../lib/draft.js";
+import { INK, stairs } from "../lib/pixels.js";
 import { Link } from "../lib/router.jsx";
 import { crossesYear, isYearEnd } from "../lib/season.js";
 import { readSession, writeSession } from "../lib/storage.js";
@@ -47,7 +48,7 @@ export default function WritePage({ user, authError }) {
     writeSession("talk", null);
     setBusy(true);
     connectKakao(takeKakaoToken())
-      .then(() => setNotice("카톡을 연결했어요. 이제 봉인하기를 눌러 주세요."))
+      .then(() => setNotice("동의했어요. 이제 봉인하기를 눌러 주세요."))
       .catch((e) => setError(errorMessage(e)))
       .finally(() => setBusy(false));
   }, [user]);
@@ -99,8 +100,8 @@ export default function WritePage({ user, authError }) {
           <EnvelopeFront {...done} stamped />
           <h1>봉인 완료!<br />{crossesYear(done) ? "달라진 모습으로 만나" : `${korean(done.openAt)}에 만나`}</h1>
           <p>{korean(done.openAt)} {koreanTime(done.openAt)}{done.channel === "kakao" ? "쯤 카톡 ‘나와의 채팅’으로 보낼게요." : "부터 편지함에서 열 수 있어요."}</p>
-          {draft.notify === "calendar" && <CalendarButtons openAt={done.openAt} />}
-          <Link className="btn" to="box">편지함 가기</Link>
+          {draft.notify === "calendar" && <><p><b>내 캘린더에 넣어야 그날 알림이 와요.</b></p><CalendarButtons openAt={done.openAt} /></>}
+          <Link className={draft.notify === "calendar" ? "btn plain" : "btn"} to="box">편지함 가기</Link>
         </div>
       </main>
     );
@@ -113,7 +114,7 @@ export default function WritePage({ user, authError }) {
           <div className="stick"><EnvelopeFront envelope={draft.envelope} sticker={draft.sticker} createdAt={Date.now()} openAt={openAtOf(draft.openOn, draft.openTime)} /></div>
           <div className="panel">
             <Picker label="봉투" options={ENVELOPES} value={draft.envelope} onChange={(envelope) => set({ envelope })}
-              render={(o) => <svg viewBox="0 0 60 42"><rect width="60" height="42" rx="8" fill={o.base} /><path d="M3 3L26 22q4 3 8 0L57 3" fill="none" stroke={o.deep} strokeWidth="4" strokeLinecap="round" /></svg>} />
+              render={(o) => <svg viewBox="0 0 60 40" shapeRendering="crispEdges"><path d="M0 0h60v40H0z" fill={INK} /><path d="M2 2h56v36H2z" fill={o.base} /><path d={stairs(56, 22, 2)} transform="translate(2 4)" fill={INK} /><path d={stairs(56, 22, 2)} transform="translate(2 2)" fill={o.deep} /></svg>} />
             <Picker label="스티커" options={STICKERS} value={draft.sticker} onChange={(sticker) => set({ sticker })} render={(o) => <Sticker id={o.id} />} />
             <div>
               <h3 className="label">언제 열까?</h3>
@@ -133,11 +134,11 @@ export default function WritePage({ user, authError }) {
             {notice && <p className="note ok" role="status">{notice}</p>}
             {error && <p className="note" role="alert">{error}</p>}
             <button className="btn big" disabled={busy}>{busy ? "봉하는 중" : "봉인하기"}</button>
-            <p className="soft">봉인하면 그날까지 읽거나 고칠 수 없어요.</p>
+            <p className="soft">봉인하면 그날까지 읽거나 고칠 수 없어요.{!user && <><br />봉인할 때 카카오 로그인이 필요해요.</>}</p>
             <button type="button" className="link" onClick={() => setStage("write")}>편지 다시 보기</button>
           </div>
         </form>
-        {login && <LoginModal talk={login === "talk"} reason={login === "talk" ? "카톡으로 받으려면 카카오에서 한 번만 동의해 주세요. 쓰던 편지는 그대로 있어요." : "편지를 맡아 두려면 로그인이 필요해요. 쓰던 편지는 그대로 있어요."} onClose={() => setLogin(null)} />}
+        {login && <LoginModal talk={login === "talk"} user={user} reason={login === "talk" ? "한 번만 동의하면 다음부터는 바로 봉인할 수 있어요. 쓰던 편지는 그대로 있어요." : "편지를 맡아 두려면 로그인이 필요해요. 쓰던 편지는 그대로 있어요."} onClose={() => setLogin(null)} />}
       </main>
     );
   }
@@ -156,7 +157,7 @@ export default function WritePage({ user, authError }) {
         </Paper>
         <div className="panel stick">
           <Picker label="편지지" options={PAPERS} value={draft.paper} onChange={(paper) => set({ paper })} render={(o) => <img src={svgUrl(paperSvg(o.id, 170, 190))} alt="" />} />
-          <Picker label="글씨체" options={FONTS} value={draft.font} onChange={(font) => set({ font })} render={(o) => <span style={{ fontFamily: `"${o.family}"`, fontSize: o.size * 1.35, fontWeight: o.weight }}>안녕</span>} />
+          <Picker label="글씨체" options={FONTS} value={draft.font} onChange={(font) => set({ font })} render={(o) => <span style={{ fontFamily: `"${o.family}"`, fontSize: o.size * 1.3, fontWeight: o.weight }}>안녕</span>} />
           <button className="btn big" disabled={!ready} onClick={() => setStage("envelope")}>봉투에 넣기</button>
           <p className="soft">{ready ? `${(MAX_BODY - draft.body.length).toLocaleString("ko-KR")}자 더 쓸 수 있어요. 자동으로 저장돼요.` : "한 글자라도 쓰면 봉투에 넣을 수 있어요."}</p>
         </div>

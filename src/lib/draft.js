@@ -4,7 +4,7 @@ import { readLocal, writeLocal } from "./storage.js";
 
 const empty = () => ({
   body: "", fromName: "", openOn: addMonths(3), openTime: DEFAULT_TIME,
-  paper: "window", font: "basic", envelope: "pink", sticker: "heart",
+  paper: "window", font: "pixel", envelope: "pink", sticker: "heart",
   notify: "calendar", // calendar | kakao
 });
 

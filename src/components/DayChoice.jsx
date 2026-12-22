@@ -20,7 +20,7 @@ export default function DayChoice({ day, onChange, small = false }) {
           <button type="button" key={t.label} aria-pressed={!custom && day === t.day()} onClick={() => { setCustom(false); onChange(t.day()); }}>{t.label}</button>
         ))}
         <button type="button" className="wide" aria-pressed={custom} aria-expanded={custom} onClick={() => setCustom(true)}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM4 10.5h16M8.5 3.5V8M15.5 3.5V8" /></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 11h16M8 3v5M16 3v5" /></svg>
           날짜 직접 선택
         </button>
       </div>
