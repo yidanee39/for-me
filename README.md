@@ -32,7 +32,7 @@ npm run build    # dist/
 
 직관갈래와 **다른** Supabase 프로젝트를 새로 만들어요. 표 이름이 겹쳐요.
 
-1. Supabase 프로젝트를 만들고 SQL Editor에서 `001_init.sql`, `002_account.sql`, `004_notify.sql`, `006_no_email.sql`을 순서대로 실행해요. (`005`는 아래 알림을 켤 때. `003`은 `005`로 바뀌어서 실행하지 않아도 돼요)
+1. Supabase 프로젝트를 만들고 SQL Editor에서 `001_init.sql`, `002_account.sql`, `004_notify.sql`, `006_no_email.sql`, `007_written_date.sql`을 순서대로 실행해요. (`005`는 아래 알림을 켤 때. `003`은 `005`로 바뀌어서 실행하지 않아도 돼요)
 2. 카카오 개발자 사이트에서 앱을 만들고 카카오 로그인을 켜요. Redirect URI는 `https://<프로젝트 ID>.supabase.co/auth/v1/callback`, 동의항목은 '카카오톡 메시지 전송'만 "이용 중 동의"로, 나머지는 모두 "사용 안 함"으로 둬요. Web 플랫폼에 사이트 도메인 `https://yidanee39.github.io`를 등록해요(카톡 메시지의 버튼 링크에 필요).
 3. Supabase `Authentication`의 Kakao에 REST API 키와 Client Secret을 넣고 **Allow users without an email**을 켜요. URL Configuration에 `https://yidanee39.github.io/for-me/**`와 `http://localhost:5173/for-me/**`를 넣어요.
 4. 카카오 어드민 키를 Supabase `Vault`에 `kakao_admin_key`로 넣어요(탈퇴 때 연결 끊기).
