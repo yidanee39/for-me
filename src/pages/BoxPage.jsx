@@ -88,7 +88,7 @@ export default function BoxPage({ user, authError }) {
                   {asking === l.id ? remove(l) : (
                     <div className="row">
                       <p><b>{l.openedAt ? "읽은 편지" : "새 편지!"}</b><br />{korean(l.createdAt)}에 씀</p>
-                      <span><Link className="btn small" to={`letter/${l.id}`}>{l.openedAt ? "다시 읽기" : "열어 보기"}</Link>{l.openedAt && <button className="link" onClick={() => setAsking(l.id)}>버리기</button>}</span>
+                      <span><Link className={l.openedAt ? "mini" : "btn small"} to={`letter/${l.id}`}>{l.openedAt ? "다시 읽기" : "열어 보기"}</Link>{l.openedAt && <button className="mini quiet" onClick={() => setAsking(l.id)}>버리기</button>}</span>
                     </div>
                   )}
                 </li>
@@ -104,7 +104,7 @@ export default function BoxPage({ user, authError }) {
                   {asking === l.id ? remove(l) : (
                     <div className="row">
                       <p><b>{daysLeft(l.openAt) || "오늘"}{daysLeft(l.openAt) > 0 && "일 남음"}</b><br />{korean(l.openAt)}<br />{koreanTime(l.openAt)}{NOTICE[l.mail === "failed" ? "failed" : l.channel] && <><br /><small>{NOTICE[l.mail === "failed" ? "failed" : l.channel]}</small></>}</p>
-                      <span>{api.arriveNow && <button className="btn small" onClick={() => run(api.arriveNow(l.id))}>바로 도착</button>}<button className="link" aria-expanded={adding === l.id} onClick={() => setAdding(adding === l.id ? null : l.id)}>캘린더에 넣기</button><button className="link" onClick={() => setAsking(l.id)}>버리기</button></span>
+                      <span>{api.arriveNow && <button className="btn small" onClick={() => run(api.arriveNow(l.id))}>바로 도착</button>}<button className="mini" aria-expanded={adding === l.id} onClick={() => setAdding(adding === l.id ? null : l.id)}>캘린더에 넣기</button><button className="mini quiet" onClick={() => setAsking(l.id)}>버리기</button></span>
                     </div>
                   )}
                   {adding === l.id && asking !== l.id && <CalendarButtons openAt={l.openAt} />}
