@@ -40,6 +40,7 @@ export const demoApi = {
     patch(id, { shareToken: token });
     return token;
   },
+  openLetterByCode: async () => null, // 카톡 알림이 없어서 쓰지 않아요
   readSharedLetter: async (token) => load().find((l) => l.shareToken === token) ?? null,
   deleteLetter: async (id) => save(load().filter((l) => l.id !== id)),
   // 체험 모드에만 있어요: 개봉일을 지금으로 당겨요.

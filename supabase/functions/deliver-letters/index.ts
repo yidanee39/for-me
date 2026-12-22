@@ -1,15 +1,14 @@
 // 개봉할 때가 된 편지의 도착 알림을 카톡 '나에게 보내기'로 보내요. pg_cron이 매시 정각에 불러요.
 // 알림에는 쓴 날짜만 넣고 편지 내용과 보낸 이름은 넣지 않아요.
-import { adminDb, boxLink, env } from '../_shared/common.ts'
+import { adminDb, env, letterLink } from '../_shared/common.ts'
 import { decrypt, encrypt, KakaoGone, refreshTokens, sendToMe } from '../_shared/kakao.ts'
 
-interface Notice { id: string; userId: string; tokenEnc: string | null; writtenOn?: string }
+interface Notice { id: string; userId: string; tokenEnc: string | null; writtenOn?: string; code?: string }
 
 Deno.serve(async (req) => {
   if (req.headers.get('x-cron-secret') !== env('CRON_SECRET')) return new Response('Forbidden', { status: 403 })
 
   const db = adminDb()
-  const link = boxLink()
 
   // 토큰을 써서 액세스 토큰을 받고, 새 리프레시 토큰이 함께 왔으면 바꿔 저장해요.
   async function kakaoAccess(userId: string, tokenEnc: string) {
@@ -40,7 +39,7 @@ Deno.serve(async (req) => {
     try {
       if (!n.tokenEnc) throw new KakaoGone('no kakao link')
       if (!access.has(n.userId)) access.set(n.userId, kakaoAccess(n.userId, n.tokenEnc))
-      await sendToMe(await access.get(n.userId)!, `편지 왔어요!\n${n.writtenOn ?? '예전'}에 쓴 편지가 도착했어요.`, link)
+      await sendToMe(await access.get(n.userId)!, `편지 왔어요!\n${n.writtenOn ?? '예전'}에 쓴 편지가 도착했어요.`, letterLink(n.code))
     } catch (e) {
       problem = e instanceof Error ? e.message : String(e)
       fatal = e instanceof KakaoGone

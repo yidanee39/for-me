@@ -50,7 +50,7 @@ export async function sendToMe(access: string, text: string, link: string) {
     headers: { Authorization: `Bearer ${access}` },
     body: new URLSearchParams({
       template_object: JSON.stringify({
-        object_type: 'text', text, link: { web_url: link, mobile_web_url: link }, button_title: '편지함 열기',
+        object_type: 'text', text, link: { web_url: link, mobile_web_url: link }, button_title: '편지 열기',
       }),
     }),
   })

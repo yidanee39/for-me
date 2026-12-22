@@ -107,7 +107,7 @@ export default function BoxPage({ user, authError }) {
                       <span>{api.arriveNow && <button className="btn small" onClick={() => run(api.arriveNow(l.id))}>바로 도착</button>}<button className="mini" aria-expanded={adding === l.id} onClick={() => setAdding(adding === l.id ? null : l.id)}>캘린더에 넣기</button><button className="mini quiet" onClick={() => setAsking(l.id)}>버리기</button></span>
                     </div>
                   )}
-                  {adding === l.id && asking !== l.id && <CalendarButtons openAt={l.openAt} />}
+                  {adding === l.id && asking !== l.id && <CalendarButtons letter={l} />}
                 </li>
               ))}
             </ul>

@@ -185,6 +185,11 @@ div.sign { display: flex; justify-content: flex-end; gap: 6px; white-space: nowr
 @keyframes rise { to { transform: translateY(-64%); } }
 @keyframes burst { 0% { opacity: 1; transform: rotate(var(--a)) translateX(20px) rotate(calc(var(--a) * -1)) scale(.4); } 100% { opacity: 1; transform: rotate(var(--a)) translateX(160px) rotate(calc(var(--a) * -1)) scale(1); } }
 
+/* 카톡 알림에서 오는 화면: 봉투와 맨 아래 홈 버튼만 */
+.solo { margin-top: 0; border-top: 0; }
+.stage.solo { grid-template-rows: 1fr auto; align-content: stretch; align-items: center; padding-block: 40px calc(34px + env(safe-area-inset-bottom)); }
+.go-home { width: calc(100% - 48px); max-width: 412px; margin: 32px auto 0; }
+
 /* 편지함 */
 .box { padding-block: 26px 130px; }
 .box h1 { font-size: 36px; }

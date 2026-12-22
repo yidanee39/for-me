@@ -100,7 +100,7 @@ export default function WritePage({ user, authError }) {
           <EnvelopeFront {...done} stamped />
           <h1>봉인 완료!<br />{crossesYear(done) ? "달라진 모습으로 만나" : `${korean(done.openAt)}에 만나`}</h1>
           <p>{korean(done.openAt)} {koreanTime(done.openAt)}{done.channel === "kakao" ? "쯤 카톡 ‘나와의 채팅’으로 보낼게요." : "부터 편지함에서 열 수 있어요."}</p>
-          {draft.notify === "calendar" && <><p><b>내 캘린더에 넣어야 그날 알림이 와요.</b></p><CalendarButtons openAt={done.openAt} /></>}
+          {draft.notify === "calendar" && <><p><b>내 캘린더에 넣어야 그날 알림이 와요.</b></p><CalendarButtons letter={done} /></>}
           <Link className={draft.notify === "calendar" ? "btn plain" : "btn"} to="box">편지함 가기</Link>
         </div>
       </main>

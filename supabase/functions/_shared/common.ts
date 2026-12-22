@@ -13,4 +13,5 @@ export function adminDb() {
   return createClient(env('SUPABASE_URL'), key, { auth: { persistSession: false } })
 }
 
-export const boxLink = () => `${env('SITE_URL').replace(/\/$/, '')}/box`
+// 편지 봉투만 있는 화면. 코드가 없으면(009 실행 전) 편지함으로 가요.
+export const letterLink = (code?: string) => `${env('SITE_URL').replace(/\/$/, '')}/${code ? `?l=${code.replaceAll('-', '')}` : 'box'}`
