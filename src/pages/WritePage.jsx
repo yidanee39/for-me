@@ -13,6 +13,7 @@ import { signOut } from "../lib/auth.js";
 import { fitSlot, isOpenable, korean, koreanTime, openAtOf } from "../lib/dates.js";
 import { ENVELOPES, FONTS, PAPERS, STICKERS, paperSvg, svgUrl } from "../lib/designs.js";
 import { clearDraft, loadDraft, saveDraft } from "../lib/draft.js";
+import { INK, stairs } from "../lib/pixels.js";
 import { Link } from "../lib/router.jsx";
 import { crossesYear, isYearEnd } from "../lib/season.js";
 import { readSession, writeSession } from "../lib/storage.js";
@@ -113,7 +114,7 @@ export default function WritePage({ user, authError }) {
           <div className="stick"><EnvelopeFront envelope={draft.envelope} sticker={draft.sticker} createdAt={Date.now()} openAt={openAtOf(draft.openOn, draft.openTime)} /></div>
           <div className="panel">
             <Picker label="봉투" options={ENVELOPES} value={draft.envelope} onChange={(envelope) => set({ envelope })}
-              render={(o) => <svg viewBox="0 0 60 42"><rect width="60" height="42" rx="8" fill={o.base} /><path d="M3 3L26 22q4 3 8 0L57 3" fill="none" stroke={o.deep} strokeWidth="4" strokeLinecap="round" /></svg>} />
+              render={(o) => <svg viewBox="0 0 60 40" shapeRendering="crispEdges"><path d="M0 0h60v40H0z" fill={INK} /><path d="M2 2h56v36H2z" fill={o.base} /><path d={stairs(56, 22, 2)} transform="translate(2 4)" fill={INK} /><path d={stairs(56, 22, 2)} transform="translate(2 2)" fill={o.deep} /></svg>} />
             <Picker label="스티커" options={STICKERS} value={draft.sticker} onChange={(sticker) => set({ sticker })} render={(o) => <Sticker id={o.id} />} />
             <div>
               <h3 className="label">언제 열까?</h3>
@@ -156,7 +157,7 @@ export default function WritePage({ user, authError }) {
         </Paper>
         <div className="panel stick">
           <Picker label="편지지" options={PAPERS} value={draft.paper} onChange={(paper) => set({ paper })} render={(o) => <img src={svgUrl(paperSvg(o.id, 170, 190))} alt="" />} />
-          <Picker label="글씨체" options={FONTS} value={draft.font} onChange={(font) => set({ font })} render={(o) => <span style={{ fontFamily: `"${o.family}"`, fontSize: o.size * 1.35, fontWeight: o.weight }}>안녕</span>} />
+          <Picker label="글씨체" options={FONTS} value={draft.font} onChange={(font) => set({ font })} render={(o) => <span style={{ fontFamily: `"${o.family}"`, fontSize: o.size * 1.3, fontWeight: o.weight }}>안녕</span>} />
           <button className="btn big" disabled={!ready} onClick={() => setStage("envelope")}>봉투에 넣기</button>
           <p className="soft">{ready ? `${(MAX_BODY - draft.body.length).toLocaleString("ko-KR")}자 더 쓸 수 있어요. 자동으로 저장돼요.` : "한 글자라도 쓰면 봉투에 넣을 수 있어요."}</p>
         </div>

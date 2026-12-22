@@ -1,11 +1,12 @@
 import { APP_NAME } from "../config.js";
 import { dotted, korean } from "./dates.js";
 import { ENVELOPES, FONTS, LINE, PAD_BOTTOM, PAD_TOP, PAD_X, PAPERS, find, paperSvg, svgUrl } from "./designs.js";
+import { INK } from "./pixels.js";
 
 const PAPER_W = 400;
 const MARGIN = 26;
 const FOOT = 48;
-const BRAND_FONT = '17px "Bagel Fat One"';
+const BRAND_FONT = '700 16px Galmuri11';
 const FOOT_FONT = '600 12px "Pretendard Variable", sans-serif';
 
 // 화면의 줄바꿈처럼: 한글은 글자 단위, 영어와 숫자는 단어 단위
@@ -69,13 +70,10 @@ export async function letterImage(letter) {
   ctx.fillStyle = env.base;
   ctx.fillRect(0, 0, w, h);
   const paper = await loadImage(svgUrl(paperSvg(letter.paper, PAPER_W, paperH)));
-  ctx.save();
-  ctx.beginPath();
-  if (ctx.roundRect) ctx.roundRect(MARGIN, MARGIN, PAPER_W, paperH, 26);
-  else ctx.rect(MARGIN, MARGIN, PAPER_W, paperH);
-  ctx.clip();
+  // 화면(styles.css의 --pop)과 같은 도트 테두리와 그림자
+  ctx.fillStyle = INK;
+  for (const [x, y] of [[-4, 0], [4, 0], [0, -4], [0, 4], [4, 8], [8, 4]]) ctx.fillRect(MARGIN + x, MARGIN + y, PAPER_W, paperH);
   ctx.drawImage(paper, MARGIN, MARGIN, PAPER_W, paperH);
-  ctx.restore();
 
   ctx.font = css;
   ctx.fillStyle = find(PAPERS, letter.paper).ink;

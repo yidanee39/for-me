@@ -37,8 +37,11 @@ export default function HomePage() {
             )}
           </div>
           <div className="hero-art">
-            <EnvelopeFront envelope="pink" sticker="smile" createdAt={Date.now()} openAt={openAt} />
-            <Sticker id="star" /><Sticker id="cherry" /><Sticker id="ribbon" />
+            <div className="bar-title" aria-hidden="true">letter.exe<i /><i /><i /></div>
+            <div className="scene">
+              <EnvelopeFront envelope="pink" sticker="heart" createdAt={Date.now()} openAt={openAt} />
+              <Sticker id="star" /><Sticker id="cherry" />
+            </div>
           </div>
           <div className="hero-act">
             <DayChoice day={day} onChange={setDay} />
