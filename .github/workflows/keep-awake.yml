@@ -1,0 +1,17 @@
+# 무료 Supabase 프로젝트가 활동 부족으로 멈추지 않도록 하루 네 번 DB를 부릅니다.
+# 공개 저장소는 60일 동안 커밋이 없으면 GitHub이 이 예약을 끕니다. 안내 메일이 오면 다시 켜 주세요.
+name: Keep awake
+on:
+  schedule: [{ cron: "17 */6 * * *" }]
+  workflow_dispatch:
+jobs:
+  ping:
+    if: vars.VITE_SUPABASE_URL != ''
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          URL: ${{ vars.VITE_SUPABASE_URL }}
+          KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          curl -fsS --retry 3 "$URL/rest/v1/rpc/read_shared_letter" -H "apikey: $KEY" \
+            -H "Content-Type: application/json" -d '{"p_token":"00000000-0000-0000-0000-000000000000"}'
