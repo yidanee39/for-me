@@ -63,7 +63,7 @@ export default function BoxPage({ user, authError }) {
   const waiting = letters?.filter((l) => !isOpenable(l.openAt)) ?? [];
   const remove = (l) => (
     <div className="ask">
-      <p>이 편지를 버릴까요? 되돌릴 수 없어요.</p>
+      <p>이 편지를 버릴까요? 되돌릴 수 없어요.{!isOpenable(l.openAt) && " 캘린더에 넣었다면 일정은 직접 지워 주세요."}</p>
       <div className="row"><button className="btn small danger" onClick={() => run(api.deleteLetter(l.id))}>버리기</button><button className="link" onClick={() => setAsking(null)}>그대로 두기</button></div>
     </div>
   );
