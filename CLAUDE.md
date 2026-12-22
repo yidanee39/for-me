@@ -27,7 +27,7 @@ npm run build   # dist/
 ## 규칙
 
 - 저장소(localStorage, sessionStorage) 키는 반드시 `for-me:`로 시작해요(`src/lib/storage.js`). 같은 도메인의 다른 프로젝트와 겹치지 않게 하려는 거예요.
-- 개인정보는 받지 않아요. 카카오에서는 회원번호만, 이메일은 본인이 적었을 때만 받고 알림을 보낸 직후 지워요. 이 약속이 달라지는 변경은 화면 문구와 `docs/DESIGN.md` 4장을 같은 커밋에서 고쳐요.
+- 개인정보는 받지 않아요. 카카오에서는 회원번호만, 이메일은 본인이 적었을 때만, 카카오 토큰은 카톡 알림을 골랐을 때만 받고 알림을 다 보내면 지워요. 이 약속이 달라지는 변경은 화면 문구와 `docs/DESIGN.md` 4장을 같은 커밋에서 고쳐요.
 - 날짜는 모두 한국 시간이에요(`src/lib/dates.js`). `toISOString()`으로 오늘 날짜를 구하지 않아요.
 - 최대 기간(6개월)은 `src/config.js`의 `MAX_MONTHS`와 `seal_letter()` 두 곳에 있어요. 함께 고쳐요.
 - 편지지·글씨체·봉투·스티커의 `id`는 DB에 저장되니 바꾸지 않아요(`src/lib/designs.js`).
@@ -36,7 +36,7 @@ npm run build   # dist/
 ## 서버 연결
 
 - `src/lib/supabase.js`의 `BACKEND_READY` 스위치 하나로 켜고 꺼요. **지금은 꺼져 있고**(체험 모드) 켜는 방법은 README에 있어요.
-- 비밀 키(Supabase secret 키, 카카오 어드민 키, Gmail 앱 비밀번호, CRON_SECRET)는 저장소·`.env`·대화에 넣지 않아요.
+- 비밀 키(Supabase secret 키, 카카오 어드민 키, Gmail 앱 비밀번호, CRON_SECRET, KAKAO_TOKEN_KEY)는 저장소·`.env`·대화에 넣지 않아요.
 - DB는 `supabase/migrations/`의 번호순 SQL 파일이에요. 이미 실행한 파일은 고치지 않고 새 번호의 파일을 추가해요. 실행은 사용자가 해요.
 
 ## 설계

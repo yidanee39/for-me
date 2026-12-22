@@ -95,7 +95,7 @@ export async function letterImage(letter) {
   return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("blob"))), "image/png"));
 }
 
-export async function saveImage(file) {
+export async function saveFile(file) {
   // claude.ai 미리보기에서는 전용 저장 기능을 써요. 실제 사이트에서는 지나가요.
   if (window.claude?.use) {
     const downloads = await window.claude.use("downloads");

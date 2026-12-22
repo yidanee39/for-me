@@ -2,7 +2,7 @@
 export const APP_NAME = "미래의 나에게";
 
 // 여는 시간을 따로 고르지 않았을 때의 기본값(한국 시간)
-export const DEFAULT_TIME = "09:00";
+export const DEFAULT_TIME = "17:00";
 // 여는 시간의 간격(분)
 export const TIME_STEP = 10;
 // 봉인할 수 있는 최대 기간. 001_init.sql의 seal_letter()와 함께 고쳐요.

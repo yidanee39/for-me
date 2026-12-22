@@ -2,7 +2,7 @@ import { addDays, isOpenable, openAtOf } from "./dates.js";
 import { readLocal, writeLocal } from "./storage.js";
 
 // 체험 모드. 서버 없이 이 브라우저에만 저장해요. api.js와 같은 함수를 가져요.
-const base = { openedAt: null, shareToken: null, mail: null };
+const base = { openedAt: null, shareToken: null, channel: null, mail: null };
 const seed = () => [
   {
     ...base, id: "sample-arrived", fromName: "", paper: "aurora", font: "melody", envelope: "lime", sticker: "smile",
@@ -23,7 +23,7 @@ const patch = (id, change) => save(load().map((l) => (l.id === id ? { ...l, ...c
 const hide = (l) => (isOpenable(l.openAt) ? l : { ...l, body: null });
 
 export const demoApi = {
-  async sealLetter({ openOn, openTime, email: _email, ...d }) {
+  async sealLetter({ openOn, openTime, email: _email, notify: _notify, ...d }) {
     const letter = { ...base, ...d, id: `demo-${Date.now().toString(36)}`, createdAt: new Date().toISOString(), openAt: openAtOf(openOn, openTime) };
     save([...load(), letter]);
     return hide(letter);

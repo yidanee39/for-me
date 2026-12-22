@@ -4,6 +4,7 @@ import Sticker from "../components/Sticker.jsx";
 import { addDays, addMonths, monthName, openAtOf } from "../lib/dates.js";
 import { loadDraft, saveDraft } from "../lib/draft.js";
 import { BASE, navigate } from "../lib/router.jsx";
+import { isYearEnd } from "../lib/season.js";
 import { BACKEND_READY } from "../lib/supabase.js";
 
 export const TERMS = [
@@ -30,8 +31,11 @@ export default function HomePage() {
       <section className="hero">
         <div className="wrap hero-grid">
           <div className="hero-copy">
-            <h1>{term.title}<br />잘 지내?</h1>
-            <p>편지 쓰고, 꾸미고, 봉인! 내가 고른 날까지 나도 못 열어요.</p>
+            {isYearEnd() ? (
+              <><h1>새해의 나,<br />좀 달라졌어?</h1><p>올해의 내가 쓰고, 새해의 내가 확인! 내가 고른 날까지 나도 못 열어요.</p></>
+            ) : (
+              <><h1>{term.title}<br />잘 지내?</h1><p>편지 쓰고, 꾸미고, 봉인! 내가 고른 날까지 나도 못 열어요.</p></>
+            )}
           </div>
           <div className="hero-art">
             <EnvelopeFront envelope="pink" sticker="smile" createdAt={Date.now()} openAt={openAt} />
@@ -55,7 +59,7 @@ export default function HomePage() {
             <li><b>{monthName(openAt)}의 나</b>언제 열어 볼 수 있어?</li>
             <li className="me">네가 고른 날! 길어도 6개월 안이야. 그 전엔 나도 못 봐</li>
             <li><b>{monthName(openAt)}의 나</b>까먹으면 어떡해</li>
-            <li className="me">이메일 적어 두면 도착한 날 알려 줘. 주소는 보내자마자 삭제돼</li>
+            <li className="me">이메일 적어 두면 도착한 날 알려 줘. 주소는 보내자마자 삭제돼. 캘린더에 넣어도 되고</li>
             <li><b>{monthName(openAt)}의 나</b>가입할 때 이것저것 물어봐?</li>
             <li className="me">아니, 카카오로 로그인만. 이름도 프로필도 안 받아</li>
             <li><b>{monthName(openAt)}의 나</b>좋아, {now}의 나. 기다릴게</li>

@@ -6,6 +6,7 @@ import Paper from "../components/Paper.jsx";
 import ShareModal from "../components/ShareModal.jsx";
 import { api, errorMessage, isLoginError } from "../lib/api.js";
 import { korean, koreanTime } from "../lib/dates.js";
+import { crossesYear } from "../lib/season.js";
 import { Link } from "../lib/router.jsx";
 
 // 봉투를 열고 편지를 읽는 화면. token이 있으면 공개 링크로 들어온 사람이에요(로그인 필요 없음).
@@ -50,9 +51,9 @@ export default function LetterPage({ id, token, user }) {
     return (
       <main className="stage">
         <button className={`opener wrap narrow ${step}`} onClick={open}>
-          <span className="opener-title">{korean(letter.createdAt)}의<br />내가 보냈어요</span>
+          <span className="opener-title">{crossesYear(letter) ? "작년의" : `${korean(letter.createdAt)}의`}<br />내가 보냈어요</span>
           <EnvelopeBack envelope={letter.envelope} sticker={letter.sticker} open={step === "opening"} />
-          <span className="opener-hint">봉투를 톡 눌러 봐요</span>
+          <span className="opener-hint">{crossesYear(letter) && <>그때랑 뭐가 달라졌어?<br /></>}봉투를 톡 눌러 봐요</span>
         </button>
       </main>
     );

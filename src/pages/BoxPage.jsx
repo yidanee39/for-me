@@ -9,6 +9,12 @@ import { daysLeft, isOpenable, korean, koreanTime } from "../lib/dates.js";
 import { Link } from "../lib/router.jsx";
 import { BACKEND_READY } from "../lib/supabase.js";
 
+const NOTICE = {
+  email: "메일로 알려 줄게요",
+  kakao: "카톡 나와의 채팅으로 보낼게요",
+  failed: "알림이 끊겼어요. 그날 직접 들어와 주세요",
+};
+
 export default function BoxPage({ user, authError }) {
   const [letters, setLetters] = useState(null);
   const [asking, setAsking] = useState(null);
@@ -92,7 +98,7 @@ export default function BoxPage({ user, authError }) {
               <EnvelopeFront {...l} />
               {asking === l.id ? remove(l) : (
                 <div className="row">
-                  <p><b>{daysLeft(l.openAt) || "오늘"}{daysLeft(l.openAt) > 0 && "일 남음"}</b><br />{korean(l.openAt)}<br />{koreanTime(l.openAt)}</p>
+                  <p><b>{daysLeft(l.openAt) || "오늘"}{daysLeft(l.openAt) > 0 && "일 남음"}</b><br />{korean(l.openAt)}<br />{koreanTime(l.openAt)}{NOTICE[l.mail === "failed" ? "failed" : l.channel] && <><br /><small>{NOTICE[l.mail === "failed" ? "failed" : l.channel]}</small></>}</p>
                   <span>{api.arriveNow && <button className="btn small" onClick={() => run(api.arriveNow(l.id))}>바로 도착</button>}<button className="link" onClick={() => setAsking(l.id)}>버리기</button></span>
                 </div>
               )}

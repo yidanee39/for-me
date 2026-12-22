@@ -16,7 +16,7 @@ export default function App() {
       <Header back={{ write: "home", letter: "box", shared: "home" }[route.name]} />
       {wait ? <main className="stage"><p className="wrap">로그인 확인하는 중</p></main>
         : route.name === "home" ? <HomePage />
-        : route.name === "write" ? <WritePage user={user} />
+        : route.name === "write" ? <WritePage user={user} authError={error} />
         : route.name === "box" ? <BoxPage user={user} authError={error} />
         : route.name === "letter" ? <LetterPage key={route.id} id={route.id} user={user} />
         : route.name === "shared" ? <LetterPage key={route.token} token={route.token} />

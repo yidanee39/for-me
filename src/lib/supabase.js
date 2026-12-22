@@ -29,9 +29,27 @@ const each = (fn) => {
   return null;
 };
 
+// 카카오가 준 토큰은 브라우저에 저장하지 않아요. '나에게 보내기'를 연결할 때 한 번 꺼내 쓰고 버려요.
+let kakaoToken = null;
+export function takeKakaoToken() {
+  const token = kakaoToken;
+  kakaoToken = null;
+  return token;
+}
+function withoutKakaoToken(value) {
+  try {
+    const { provider_token: _access, provider_refresh_token: refresh, ...session } = JSON.parse(value);
+    if (refresh) kakaoToken = refresh;
+    return JSON.stringify(session);
+  } catch {
+    return value;
+  }
+}
+
 const authStorage = {
   getItem: (key) => each((s) => s.getItem(key)),
-  setItem(key, value) {
+  setItem(key, raw) {
+    const value = key === AUTH_STORAGE_KEY ? withoutKakaoToken(raw) : raw;
     each((s) => {
       const keep = getRememberMe() ? globalThis.localStorage : globalThis.sessionStorage;
       if (s === keep) s.setItem(key, value);

@@ -5,6 +5,7 @@ import { readLocal, writeLocal } from "./storage.js";
 const empty = () => ({
   body: "", fromName: "", openOn: addMonths(3), openTime: DEFAULT_TIME,
   paper: "window", font: "basic", envelope: "pink", sticker: "heart",
+  notify: "calendar", // email | kakao | calendar | none
 });
 
 // 쓰던 편지는 이 기기에만 남겨요. 카카오 로그인에 다녀와도 그대로예요.

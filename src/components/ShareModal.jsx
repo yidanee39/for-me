@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { APP_NAME } from "../config.js";
 import { api, errorMessage } from "../lib/api.js";
 import { dayOf, dotted } from "../lib/dates.js";
-import { letterImage, saveImage } from "../lib/letterImage.js";
+import { letterImage, saveFile } from "../lib/letterImage.js";
 import { BASE } from "../lib/router.jsx";
 import { BACKEND_READY } from "../lib/supabase.js";
 import Modal from "./Modal.jsx";
@@ -37,7 +37,7 @@ export default function ShareModal({ letter, onShared, onClose }) {
   const text = `${dotted(letter.createdAt)}의 내가 보낸 편지`;
   const q = encodeURIComponent;
 
-  const save = () => saveImage(file).catch(() => setNote("저장하지 못했어요. 이미지를 길게 눌러 저장해 주세요."));
+  const save = () => saveFile(file).catch(() => setNote("저장하지 못했어요. 이미지를 길게 눌러 저장해 주세요."));
   async function share() {
     try {
       await navigator.share({ files: [file], text });

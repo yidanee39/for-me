@@ -3,3 +3,7 @@ project_id = "for-me"
 # 예약 작업이 부르는 함수라 사용자 토큰 대신 CRON_SECRET으로 확인해요.
 [functions.deliver-letters]
 verify_jwt = false
+
+# 로그인 확인은 함수 안에서 해요.
+[functions.kakao-connect]
+verify_jwt = false

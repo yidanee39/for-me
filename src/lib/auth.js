@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { BACKEND_READY, getSupabase, hasStoredSession, setRememberMe } from "./supabase.js";
+import { writeSession } from "./storage.js";
 
 // 로그인 상태. checking: 세션을 확인하는 중. error: 카카오 로그인에 실패하고 돌아온 이유
 // 체험 모드에서는 로그인 없이 다 쓸 수 있게 늘 로그인한 것으로 봐요.
@@ -39,17 +40,18 @@ export function useAuth() {
   return { user, checking, error };
 }
 
-// 카카오 로그인. 지금 화면으로 돌아와요.
-export async function signInWithKakao(remember) {
+// 카카오 로그인. 지금 화면으로 돌아와요. talk: '나에게 보내기' 동의도 함께 받아요.
+export async function signInWithKakao(remember, { talk = false } = {}) {
   setRememberMe(remember);
+  writeSession("talk", talk || null);
   const sb = await getSupabase();
   const { error } = await sb.auth.signInWithOAuth({
     provider: "kakao",
     options: {
       redirectTo: location.origin + location.pathname,
       // Supabase는 닉네임·사진·이메일 동의항목(scope)을 늘 붙여 보내요. "사용 안 함"인 항목은
-      // KOE205 오류가 나서 빈 값으로 덮어써요. 이러면 회원번호만 받아요.
-      queryParams: { scope: "" },
+      // KOE205 오류가 나서 필요한 것만 남기고 덮어써요. 비우면 회원번호만 받아요.
+      queryParams: { scope: talk ? "talk_message" : "" },
     },
   });
   if (error) throw error;

@@ -1,22 +1,35 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { MAX_BODY, MAX_NAME } from "../config.js";
-import DatePicker from "../components/DatePicker.jsx";
+import CalendarButtons from "../components/CalendarButtons.jsx";
+import DatePicker, { TimePicker } from "../components/DatePicker.jsx";
 import { EnvelopeFront } from "../components/Envelope.jsx";
 import LoginModal from "../components/LoginModal.jsx";
 import Paper from "../components/Paper.jsx";
 import Picker from "../components/Picker.jsx";
 import Sticker from "../components/Sticker.jsx";
-import { api, errorMessage, isLoginError } from "../lib/api.js";
+import { api, connectKakao, errorMessage, isLoginError, needsKakao } from "../lib/api.js";
 import { signOut } from "../lib/auth.js";
 import { fitSlot, isOpenable, korean, koreanTime, openAtOf } from "../lib/dates.js";
 import { ENVELOPES, FONTS, PAPERS, STICKERS, paperSvg, svgUrl } from "../lib/designs.js";
 import { clearDraft, loadDraft, saveDraft } from "../lib/draft.js";
 import { Link } from "../lib/router.jsx";
+import { crossesYear, isYearEnd } from "../lib/season.js";
 import { readSession, writeSession } from "../lib/storage.js";
-import { BACKEND_READY } from "../lib/supabase.js";
+import { BACKEND_READY, takeKakaoToken } from "../lib/supabase.js";
 import { TERMS } from "./HomePage.jsx";
 
-export default function WritePage({ user }) {
+const NOTIFY = [
+  { id: "email", name: "이메일" },
+  { id: "kakao", name: "카톡" },
+  { id: "calendar", name: "캘린더" },
+  { id: "none", name: "안 받기" },
+];
+const SENT = {
+  email: (t) => `${t}쯤 메일로 알려 줄게요.`,
+  kakao: (t) => `${t}쯤 카톡 ‘나와의 채팅’으로 보낼게요.`,
+};
+
+export default function WritePage({ user, authError }) {
   const [draft, setDraft] = useState(loadDraft);
   // 카카오 로그인에 다녀오면 봉투 단계로 돌아와요. 이메일은 탭을 닫으면 사라지는 곳에만 둬요.
   const [stage, setStage] = useState(() => (readSession("stage") === "envelope" && draft.body.trim() ? "envelope" : "write"));
@@ -24,13 +37,28 @@ export default function WritePage({ user }) {
   const [done, setDone] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [login, setLogin] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [login, setLogin] = useState(null); // null | "login" | "talk"
+  // [직접 선택]을 눌렀거나, 고른 날이 버튼에 없는 날이면 달력을 펼쳐요.
+  const [custom, setCustom] = useState(() => !TERMS.some((t) => t.day() === draft.openOn));
   const area = useRef(null);
   const set = (change) => setDraft((d) => ({ ...d, ...change }));
 
   useEffect(() => { if (!done) saveDraft(draft); }, [draft, done]);
   useEffect(() => { writeSession("stage", done ? null : stage); window.scrollTo(0, 0); }, [stage, done]);
   useEffect(() => { writeSession("email", done ? null : email || null); }, [email, done]);
+
+  // '나에게 보내기'에 동의하고 돌아왔으면 연결을 마쳐요.
+  useEffect(() => {
+    if (!user || !BACKEND_READY || !readSession("talk")) return;
+    writeSession("talk", null);
+    setBusy(true);
+    connectKakao(takeKakaoToken())
+      .then(() => setNotice("카톡을 연결했어요. 이제 봉인하기를 눌러 주세요."))
+      .catch((e) => setError(errorMessage(e)))
+      .finally(() => setBusy(false));
+  }, [user]);
+  useEffect(() => { if (authError) setError(authError); }, [authError]);
 
   // 글이 길어지면 편지지도 길어져요.
   useLayoutEffect(() => {
@@ -48,7 +76,8 @@ export default function WritePage({ user }) {
 
   async function seal(e) {
     e.preventDefault();
-    if (!user) return setLogin(true);
+    setNotice("");
+    if (!user) return setLogin(draft.notify === "kakao" ? "talk" : "login");
     // 화면을 오래 열어 둬서 고른 시간이 지났으면 다시 고르게 해요.
     if (isOpenable(openAtOf(draft.openOn, draft.openTime))) {
       set(fitSlot(draft.openOn, draft.openTime));
@@ -63,8 +92,9 @@ export default function WritePage({ user }) {
     } catch (err) {
       if (isLoginError(err)) {
         await signOut({ local: true });
-        setLogin(true);
-      } else setError(errorMessage(err));
+        setLogin(draft.notify === "kakao" ? "talk" : "login");
+      } else if (needsKakao(err)) setLogin("talk");
+      else setError(errorMessage(err));
     }
     setBusy(false);
   }
@@ -74,8 +104,9 @@ export default function WritePage({ user }) {
       <main className="stage">
         <div className="wrap narrow">
           <EnvelopeFront {...done} stamped />
-          <h1>봉인 완료!<br />{korean(done.openAt)}에 만나</h1>
-          <p>{done.mail ? `${koreanTime(done.openAt)}쯤 메일로 알려 줄게요.` : `${koreanTime(done.openAt)}부터 편지함에서 열 수 있어요.`}</p>
+          <h1>봉인 완료!<br />{crossesYear(done) ? "달라진 모습으로 만나" : `${korean(done.openAt)}에 만나`}</h1>
+          <p>{korean(done.openAt)} {(SENT[done.channel] ?? ((t) => `${t}부터 편지함에서 열 수 있어요.`))(koreanTime(done.openAt))}</p>
+          {draft.notify === "calendar" && <CalendarButtons openAt={done.openAt} />}
           <Link className="btn" to="box">편지함 가기</Link>
         </div>
       </main>
@@ -94,23 +125,35 @@ export default function WritePage({ user }) {
             <div>
               <h3 className="label">언제 열까?</h3>
               <div className="chips small">
-                {TERMS.map((t) => <button type="button" key={t.label} aria-pressed={draft.openOn === t.day()} onClick={() => set({ openOn: t.day() })}>{t.label}</button>)}
+                {TERMS.map((t) => <button type="button" key={t.label} aria-pressed={!custom && draft.openOn === t.day()} onClick={() => { setCustom(false); set(fitSlot(t.day(), draft.openTime)); }}>{t.label}</button>)}
+                <button type="button" className="wide" aria-pressed={custom} aria-expanded={custom} onClick={() => setCustom(true)}>직접 선택</button>
               </div>
-              <DatePicker day={draft.openOn} time={draft.openTime} onChange={(day, time) => set(fitSlot(day, time))} />
+              {custom && <DatePicker day={draft.openOn} onChange={(day) => set(fitSlot(day, draft.openTime))} />}
+              <TimePicker day={draft.openOn} time={draft.openTime} onChange={(time) => set(fitSlot(draft.openOn, time))} />
             </div>
-            {BACKEND_READY ? (
-              <label className="field">도착하면 메일로 알려 줄까? (선택)
-                <input id="email" type="email" autoComplete="email" maxLength={254} value={email} onChange={(e) => setEmail(e.target.value)} placeholder="비워 둬도 돼요" />
-                <small>이메일 주소는 알림을 보낸 직후 삭제돼요. 메일에는 편지 내용을 넣지 않아요.</small>
-              </label>
-            ) : <p className="soft">서버를 연결하면 도착 알림을 받을 이메일을 적을 수 있어요. 주소는 알림을 보낸 직후 삭제돼요.</p>}
+            <div>
+              <h3 className="label">도착하면 어떻게 알려 줄까?</h3>
+              <div className="chips small" role="group" aria-label="알림 방법">
+                {NOTIFY.map((n) => <button type="button" key={n.id} aria-pressed={draft.notify === n.id} onClick={() => { setError(""); set({ notify: n.id }); }}>{n.name}</button>)}
+              </div>
+              {draft.notify === "email" && (BACKEND_READY ? (
+                <label className="field">
+                  <input id="email" type="email" required autoComplete="email" aria-label="이메일 주소" maxLength={254} value={email} onChange={(e) => setEmail(e.target.value)} placeholder="이메일 주소" />
+                  <small>주소는 알림을 보낸 직후 삭제돼요. 메일에는 편지 내용을 넣지 않아요.</small>
+                </label>
+              ) : <p className="tip">적은 주소로 도착 알림이 가요. 주소는 보낸 직후 삭제돼요. <b>체험 모드에서는 가지 않아요.</b></p>)}
+              {draft.notify === "kakao" && <p className="tip">카톡 ‘나와의 채팅’에 도착해요. <b>폰 알림은 울리지 않아요.</b> 카카오 정책이라 바꿀 수 없어요.{!BACKEND_READY && " 체험 모드에서는 가지 않아요."}</p>}
+              {draft.notify === "calendar" && <p className="tip">봉인하고 나면 내 캘린더에 넣는 버튼이 나와요. 그 시간에 캘린더 앱이 알려 줘요.</p>}
+              {draft.notify === "none" && <p className="tip">그때 편지함에 직접 들어와서 열어 주세요.</p>}
+            </div>
+            {notice && <p className="note ok" role="status">{notice}</p>}
             {error && <p className="note" role="alert">{error}</p>}
             <button className="btn big" disabled={busy}>{busy ? "봉하는 중" : "봉인하기"}</button>
             <p className="soft">봉인하면 그날까지 읽거나 고칠 수 없어요.</p>
             <button type="button" className="link" onClick={() => setStage("write")}>편지 다시 보기</button>
           </div>
         </form>
-        {login && <LoginModal reason="편지를 맡아 두려면 로그인이 필요해요. 쓰던 편지는 그대로 있어요." onClose={() => setLogin(false)} />}
+        {login && <LoginModal talk={login === "talk"} reason={login === "talk" ? "카톡으로 받으려면 카카오에서 한 번만 동의해 주세요. 쓰던 편지는 그대로 있어요." : "편지를 맡아 두려면 로그인이 필요해요. 쓰던 편지는 그대로 있어요."} onClose={() => setLogin(null)} />}
       </main>
     );
   }
@@ -121,7 +164,7 @@ export default function WritePage({ user }) {
       <div className="wrap two">
         <Paper paper={draft.paper} font={draft.font}>
           <textarea ref={area} id="letter-body" aria-label="편지 내용" value={draft.body} maxLength={MAX_BODY} onChange={(e) => set({ body: e.target.value })}
-            placeholder={"요즘 뭐에 빠져 있어?\n그때의 나한테 다 말해 봐."} />
+            placeholder={isYearEnd() ? "올해 제일 잘한 일은?\n새해엔 뭐가 달라졌으면 좋겠어?" : "요즘 뭐에 빠져 있어?\n그때의 나한테 다 말해 봐."} />
           <div className="sign">
             <span>{korean(Date.now())},</span>
             <input id="from-name" aria-label="보내는 이름" value={draft.fromName} maxLength={MAX_NAME} onChange={(e) => set({ fromName: e.target.value })} placeholder="이름" />
