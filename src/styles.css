@@ -54,6 +54,11 @@ button, label { cursor: pointer; }
 .btn.kakao { background: #fee500; color: #191600; }
 .btn.danger { background: var(--ink); color: var(--white); }
 .link { background: none; border: 0; min-height: 44px; padding: 8px 6px; font-size: 15px; font-weight: 600; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; white-space: nowrap; }
+/* 편지함의 조용한 버튼. 보이는 크기는 작아도 눌리는 높이는 44px이에요 */
+.mini { position: relative; flex: none; padding: 5px 9px; border: 2px solid #b9a9e6; background: none; font: 400 13px/1.4 var(--pixel); white-space: nowrap; }
+.mini::after { content: ''; position: absolute; inset: -9px -2px; }
+.mini.quiet { border-color: transparent; padding-inline: 6px; color: var(--soft); }
+.mini:active { background: var(--pale); }
 .note { background: #ffe0ec; color: #8a0f3c; padding: 12px 16px; font-size: 15px; box-shadow: inset 4px 0 0 var(--hot); }
 
 .chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px 14px; }
@@ -191,7 +196,8 @@ div.sign { display: flex; justify-content: flex-end; gap: 6px; white-space: nowr
 .letters li b { font-family: var(--pixel); font-weight: 700; }
 .is-new .envelope { animation: hop 2.4s 1s steps(2) infinite; }
 .letters .row, .ask { margin-top: 18px; }
-.letters .row span { display: flex; align-items: center; gap: 4px; }
+.letters .row { flex-wrap: wrap; gap: 10px 12px; }
+.letters .row span { display: flex; align-items: center; gap: 6px; }
 .ask .row { margin-top: 12px; justify-content: flex-start; gap: 16px; padding-left: 4px; }
 .empty { display: grid; gap: 14px; text-align: center; max-width: 400px; margin: 40px auto; }
 .empty h2 { margin: 0; }
@@ -273,7 +279,6 @@ div.sign { display: flex; justify-content: flex-end; gap: 6px; white-space: nowr
   /* 여러 통이면 칸마다 두 통씩 */
   .box-cols .letters:has(li + li) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 22px; }
   .box-cols > section:only-child .letters:has(li + li) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .box-cols > section:not(:only-child) .letters:has(li + li) .row { flex-wrap: wrap; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
